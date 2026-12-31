@@ -135,7 +135,7 @@
       <span aria-hidden="true">⌕</span>
       <input id="bookSearch" type="search" placeholder="Search books" autocomplete="off">
     </label>
-    <a class="account-link" href="login.html">Login / My Account</a>
+    <a class="account-link" id="readerAccountLink" href="login.html">Login / My Account</a>
   </header>
 
   <main>
@@ -240,5 +240,15 @@
     document.getElementById('year').textContent = new Date().getFullYear();
     renderBooks();
   </script>
+<script src="account.js"></script>
+<script>
+(function(){
+ const link=document.getElementById("readerAccountLink");
+ if(!link)return;
+ const token=sessionStorage.getItem(READER_SESSION_KEY);
+ if(token){link.textContent="My Account";link.href="account.html";}
+ else{link.textContent="Login / My Account";link.href="login.html?next="+encodeURIComponent("books.html");}
+})();
+</script>
 </body>
 </html>

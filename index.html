@@ -614,7 +614,7 @@ footer { background: #e8eee6; color: var(--muted); line-height: 2; }
     <a href="#work">Our Books</a>
     <a href="#about">From the Author</a>
     <a href="#contact">Contact</a>
-    <a class="account-nav" href="login.html">Login / My Account</a>
+    <a class="account-nav" id="readerAccountLink" href="login.html">Login / My Account</a>
   </nav>
 </header>
 
@@ -876,6 +876,16 @@ footer { background: #e8eee6; color: var(--muted); line-height: 2; }
   }
   prev.addEventListener("click", () => slide(-1));
   next.addEventListener("click", () => slide(1));
+})();
+</script>
+<script src="account.js"></script>
+<script>
+(function(){
+ const link=document.getElementById("readerAccountLink");
+ if(!link)return;
+ const token=sessionStorage.getItem(READER_SESSION_KEY);
+ if(token){link.textContent="My Account";link.href="account.html";}
+ else{link.textContent="Login / My Account";link.href="login.html?next="+encodeURIComponent("books.html");}
 })();
 </script>
 </body>

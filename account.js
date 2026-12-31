@@ -29,12 +29,12 @@ async function readerRequest(action, payload = {}, token = readerSession()) {
   return data;
 }
 function safeNextPath(value) {
-  if (!value) return "account.html";
+  if (!value) return "books.html";
   try {
     const u = new URL(value, window.location.origin);
-    if (u.origin !== window.location.origin) return "account.html";
+    if (u.origin !== window.location.origin) return "books.html";
     return u.pathname.replace(/^\//, "") + u.search + u.hash;
-  } catch (_) { return "account.html"; }
+  } catch (_) { return "books.html"; }
 }
 async function requireReaderLogin() {
   const token = readerSession();
