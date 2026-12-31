@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify Email | The Storyteller Anshuman</title><link rel="stylesheet" href="auth.css"></head><body>
+<header class="topbar"><a class="brand" href="index.html">The Storyteller Anshuman</a><a class="back" href="books.html">← Bookstore</a></header>
+<main class="wrap"><div class="eyebrow">Reader account</div><h1 class="title">Email verification</h1><p class="sub" id="message">Verifying your email address…</p><section class="card"><a class="submit" style="display:block;text-align:center;text-decoration:none" href="login.html">Go to login</a></section></main>
+<script src="account.js"></script><script>
+(async()=>{const token=new URLSearchParams(location.search).get("token");const el=document.getElementById("message");if(!token){el.textContent="The verification link is incomplete.";return;}try{const d=await readerRequest("verify_email",{token},null);el.textContent=d.message||"Your email has been verified. You can now log in.";}catch(e){el.textContent=e.message;}})();
+</script></body></html>

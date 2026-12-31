@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9efe5">
+<title>Order Status | The Storyteller Anshuman</title>
+<style>
+:root{--bg:#edf2e9;--paper:#fffdf8;--green:#244c38;--green2:#356b4d;--sage:#dce8d9;--gold:#c49a50;--ink:#24352b;--muted:#718075;--line:#dce5d9;--red:#a9473f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 5%,#f8f7ee 0,transparent 34%),linear-gradient(145deg,#e8efe5,#f4f3e9);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{width:min(720px,92%);margin:0 auto;padding:30px 0 24px}
+.top{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--green);font-family:Georgia,serif;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.mark{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-size:18px}
+.hero{text-align:center;padding:36px 10px 22px}
+.eyebrow{color:var(--green2);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2.15rem,7vw,3.35rem);line-height:1.08;margin:12px 0;color:var(--green);font-weight:600}
+.sub{max-width:500px;margin:0 auto;color:var(--muted);font-size:15px}
+.panel{background:var(--paper);border:1px solid rgba(36,76,56,.12);border-radius:26px;padding:clamp(22px,5vw,36px);box-shadow:0 18px 50px rgba(36,76,56,.09);margin-top:18px}
+.status-icon{width:76px;height:76px;border-radius:24px;background:var(--sage);color:var(--green);display:grid;place-items:center;font-size:34px;margin:0 auto 18px}
+.status{text-align:center;font-family:Georgia,serif;font-size:clamp(1.35rem,4vw,1.8rem);font-weight:700;color:var(--green);line-height:1.25}
+.detail{text-align:center;color:var(--muted);margin:10px auto 22px;max-width:510px;font-size:14px}
+.order{background:#f2f5ee;border:1px solid var(--line);border-radius:15px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.order-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+code{overflow-wrap:anywhere;color:var(--green);font-size:13px;font-weight:700}
+.notice{padding:15px 16px;border:1px solid var(--line);background:#fbfcf8;border-radius:15px;margin-top:14px;color:var(--green2);font-size:14px}
+.email-reminder{margin:0 0 18px;padding:16px 18px;border-radius:15px;background:#244c38;color:#fff;font-weight:800;font-size:14px;line-height:1.55;text-align:center;box-shadow:0 8px 20px rgba(36,76,56,.16);border:1px solid #356b4d}
+.good{color:#24623d}.bad{color:var(--red)}
+button{width:100%;margin-top:20px;border:0;border-radius:999px;background:var(--green);color:white;padding:15px 20px;font-size:15px;font-weight:750;cursor:pointer;box-shadow:0 8px 18px rgba(36,76,56,.16);transition:transform .2s,background .2s}
+button:hover{background:var(--green2);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+.tip{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 0}
+footer{text-align:center;margin:24px 0 0;color:var(--muted);font-size:13px}
+a{color:var(--green2);font-weight:650;text-decoration:none}a:hover{text-decoration:underline}
+@media(max-width:480px){.wrap{padding-top:22px}.hero{padding-top:28px}.panel{border-radius:21px}.order{align-items:flex-start;flex-direction:column;gap:4px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span class="mark">✦</span><span>The Storyteller Anshuman</span></div>
+  <header class="hero">
+    <div class="eyebrow">Your reading journey</div>
+    <h1>Thank you for your order</h1>
+    <p class="sub">Every story begins with a reader. We're checking your payment and preparing your reading access.</p>
+  </header>
+  <section class="panel" aria-live="polite">
+    <div class="status-icon" id="statusIcon" aria-hidden="true">⌛</div>
+    <div id="status" class="status">Checking payment status…</div>
+    <p id="detail" class="detail">Please keep this page open for a moment. Do not make another payment.</p>
+    <div class="email-reminder">Your book will be sent to your provided email address. Please check your inbox and spam folder.</div>
+    <div class="order"><span class="order-label">Your order ID</span><code id="orderId"></code></div>
+    <div id="access" class="notice" hidden></div>
+    <button id="retry" type="button">Check status again</button>
+    <p class="tip">Please don't make another payment while this order is being checked.</p>
+  </section>
+  <footer>Need a little help? Contact <a href="mailto:ansukrish20@gmail.com">ansukrish20@gmail.com</a><br>or <a href="tel:+916371891095">+91 6371891095</a>.</footer>
+</main>
+<script>
+
+const API_BASE_URL="https://storyteller-payment-api.ansukrish20.workers.dev";
+const params=new URLSearchParams(location.search);
+const orderId=params.get("order_id")||params.get("orderId")||"";
+const statusEl=document.getElementById("status"),detailEl=document.getElementById("detail"),accessEl=document.getElementById("access"),retryButton=document.getElementById("retry");
+document.getElementById("orderId").textContent=orderId||"Not found";
+let checks=0,timer=null;
+function display(title,detail,kind){statusEl.textContent=title;statusEl.className="status"+(kind?" "+kind:"");detailEl.textContent=detail;}
+function pick(data,keys){for(const k of keys)if(data&&data[k]!==undefined&&data[k]!==null)return data[k];return "";}
+function stopPolling(){if(timer)clearTimeout(timer);timer=null;checks=12;}
+async function checkStatus(){
+ if(!orderId){display("Order ID is missing","If money was deducted, contact the author. Do not make another payment.","bad");retryButton.disabled=true;return;}
+ retryButton.disabled=true;display("Checking payment and book access…","Please do not refresh repeatedly or make another payment.");
+ try{
+  const response=await fetch(API_BASE_URL+"/payment-status?order_id="+encodeURIComponent(orderId),{method:"GET",cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw new Error(data.message||"Could not retrieve order status.");
+  const payment=String(pick(data,["payment_status","paymentStatus","status"])).toLowerCase();
+  const access=String(pick(data,["access_status","accessStatus"])).toLowerCase();
+  const email=String(pick(data,["email_status","emailStatus"])).toLowerCase();
+  const expiry=pick(data,["access_expires_at","accessExpiresAt","expires_at","expiresAt"]);
+  if(["paid","captured","verified"].includes(payment)){
+   if(access==="active"&&["sent","success"].includes(email)){
+    display("Payment successful — your access is ready!","Your book link and individual password will be sent to your registered email address.","good");
+    accessEl.hidden=false;accessEl.textContent=expiry?"Rental access expires: "+expiry:"Please check your inbox and spam folder.";stopPolling();
+   }else{
+    display("Payment verified — preparing your book access…","Your payment is confirmed. The system is still setting up access and sending your email. Do not pay again.");
+    if(access==="failed"||email==="failed"){accessEl.hidden=false;accessEl.textContent="Access delivery needs attention. Contact the author with the order ID above.";accessEl.className="notice bad";stopPolling();}
+   }
+  }else if(["failed","cancelled"].includes(payment)){display("Payment was not completed","If money was deducted, contact the author with your order ID.","bad");stopPolling();}
+  else display("Payment status is still being confirmed","Please wait a little and check again. Do not make a second payment for this order.");
+ }catch(e){display("Unable to check the status right now","Your payment may still be processing. Do not pay again if money was deducted. Contact the author with your order ID.","bad");}
+ finally{retryButton.disabled=false;checks++;if(checks<12&&!timer)timer=setTimeout(()=>{timer=null;checkStatus();},5000);}
+}
+retryButton.addEventListener("click",()=>{stopPolling();checks=0;checkStatus();});
+checkStatus();
+
+const statusIcon=document.getElementById("statusIcon");
+const originalDisplay=display;
+display=function(title,detail,kind){
+ originalDisplay(title,detail,kind);
+ statusIcon.textContent=kind==="good"?"✓":kind==="bad"?"!":"⌛";
+ statusIcon.style.background=kind==="good"?"#e1efe3":kind==="bad"?"#f8e8e5":"#dce8d9";
+ statusIcon.style.color=kind==="bad"?"#a9473f":"#244c38";
+};
+</script>
+</body>
+</html>

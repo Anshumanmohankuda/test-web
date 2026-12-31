@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f0e5">
+  <title>Our Books | The Storyteller Anshuman</title>
+  <style>
+    :root {
+      --paper: #f3f4ed;
+      --cream: #fffefa;
+      --wine: #315b50;
+      --ink: #24352f;
+      --muted: #68766e;
+      --line: #d9e1d7;
+      --green: #315b50;
+      --green-soft: #e7efe8;
+      --gold: #b58a4b;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--paper); color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif; line-height: 1.45;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 5; display: flex; align-items: center;
+      gap: 13px; padding: 14px max(5%, calc((100% - 1180px)/2));
+      background: var(--cream); border-bottom: 1px solid var(--line);
+      box-shadow: 0 2px 10px #35251f08;
+    }
+    .back {
+      color: var(--wine); text-decoration: none; font-size: 25px; line-height: 1;
+      padding: 5px 3px;
+    }
+    .brand {
+      flex: 0 0 auto; color: var(--ink); text-decoration: none;
+      font: italic 18px Georgia, serif; white-space: nowrap;
+    }
+    .searchbox {
+      display: flex; align-items: center; gap: 10px; flex: 1; min-width: 90px;
+      max-width: 650px; margin-left: auto; padding: 0 14px;
+      background: var(--paper); border: 1px solid #cbbeb0; border-radius: 9px;
+    }
+    .searchbox span { color: var(--wine); font-size: 23px; }
+    .searchbox input {
+      width: 100%; min-width: 0; padding: 13px 0; border: 0; outline: 0;
+      background: transparent; color: var(--ink); font-size: 15px;
+    }
+    .library-label { color: var(--green); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .account-link { flex:0 0 auto; padding:9px 12px; border:1px solid var(--green); border-radius:7px; color:var(--green); background:var(--cream); text-decoration:none; font-size:12px; font-weight:700; white-space:nowrap; }
+    main { max-width: 1180px; margin: 0 auto; padding: 25px 18px 55px; }
+    .intro { padding: 5px 3px 19px; }
+    .eyebrow { color: var(--gold); font: 10px Arial, sans-serif; letter-spacing: 2.5px; text-transform: uppercase; }
+    h1 { margin: 6px 0 4px; font: normal clamp(29px, 4vw, 40px)/1.15 Georgia, serif; }
+    .intro p { margin: 0; color: var(--muted); font: 14px/1.5 Georgia, serif; }
+    .toolbar {
+      display: flex; align-items: center; gap: 9px; overflow-x: auto;
+      padding: 12px 0 16px; margin-bottom: 5px; scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+    .filter-btn, .sort-select {
+      flex: 0 0 auto; border: 1px solid #cfc4b8; background: var(--cream);
+      color: var(--ink); border-radius: 8px; padding: 10px 15px;
+      font-size: 13px; cursor: pointer;
+    }
+    .filter-btn.active { border-color: var(--wine); background: #e8eee6; color: var(--wine); font-weight: 700; }
+    .sort-select { margin-left: auto; }
+    .result-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 2px 13px; color: var(--muted); font-size: 12px; }
+    .result-line strong { color: var(--green); font-weight: 700; }
+    .book-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .book-card {
+      min-width: 0; overflow: hidden; display: flex; flex-direction: column;
+      background: var(--cream); border: 1px solid var(--line); border-radius: 7px;
+      box-shadow: 0 3px 12px #35251f09;
+    }
+    .cover-area {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      min-height: 245px; padding: 13px; background: #f1f3ec; border-bottom: 1px solid var(--line);
+    }
+    .cover-area img {
+      display: block; width: 100%; height: 220px; object-fit: contain;
+      filter: drop-shadow(5px 7px 7px #0002);
+    }
+    .cover-fallback { display: none; color: var(--muted); text-align: center; font: italic 15px Georgia,serif; }
+    .book-info { display: flex; flex-direction: column; flex: 1; padding: 13px 13px 14px; }
+    .book-type { color: var(--gold); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; }
+    h2 { margin: 5px 0 6px; color: var(--ink); font: normal 21px/1.2 Georgia,serif; }
+    .description { min-height: 42px; margin: 0 0 10px; color: var(--muted); font: 12px/1.45 Georgia,serif; }
+    .prices { display: flex; flex-wrap: wrap; gap: 15px; margin: auto 0 13px; padding-top: 7px; }
+    .price { color: var(--muted); font-size: 9px; letter-spacing: .7px; }
+    .price strong { display: block; margin-top: 2px; color: var(--green); font-size: 21px; letter-spacing: 0; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .btn { display: block; padding: 10px 7px; border-radius: 5px; text-align: center; text-decoration: none; font-size: 12px; font-weight: 700; }
+    .btn-preview { grid-column: 1 / -1; color: var(--wine); border: 1px solid var(--wine); background: transparent; }
+    .btn-rent { color: var(--wine); border: 1px solid var(--wine); background: var(--cream); }
+    .btn-buy { color: white; border: 1px solid var(--green); background: var(--green); }
+    .btn:hover, .filter-btn:hover { filter: brightness(.96); }
+    .empty-state { display: none; padding: 35px 15px; text-align: center; color: var(--muted); background: var(--cream); border: 1px solid var(--line); border-radius: 7px; }
+    footer { padding: 22px 15px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font: 12px Georgia,serif; }
+    @media (max-width: 760px) {
+      .topbar { gap: 9px; padding: 11px 12px; }
+      .brand { display: none; }
+      .searchbox { max-width: none; }
+      .library-label { display:none; }
+      .account-link { font-size:11px; padding:9px 10px; }
+      main { padding: 20px 12px 40px; }
+      .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .cover-area { min-height: 195px; padding: 8px; }
+      .cover-area img { height: 180px; }
+      .book-info { padding: 10px 9px 11px; }
+      h2 { font-size: 18px; }
+      .description { font-size: 11px; min-height: 48px; }
+      .prices { gap: 11px; }
+      .price { font-size: 8px; }
+      .price strong { font-size: 19px; }
+      .btn { font-size: 11px; padding: 9px 5px; }
+    }
+    @media (max-width: 360px) {
+      .book-grid { gap: 7px; }
+      .cover-area { min-height: 165px; }
+      .cover-area img { height: 150px; }
+      .book-info { padding: 8px 7px; }
+      h2 { font-size: 16px; }
+      .prices { gap: 8px; }
+      .price strong { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="index.html" aria-label="Back to home">←</a>
+    <a class="brand" href="index.html">The Storyteller Anshuman</a>
+    <label class="searchbox" for="bookSearch">
+      <span aria-hidden="true">⌕</span>
+      <input id="bookSearch" type="search" placeholder="Search books" autocomplete="off">
+    </label>
+    <a class="account-link" href="login.html">Login / My Account</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow">The Storyteller Anshuman</div>
+      <h1>Explore Our Books</h1>
+      <p>Find your next story. Preview a few pages, then choose how you want to read.</p>
+    </section>
+
+    <nav class="toolbar" aria-label="Book filters">
+      <button class="filter-btn active" type="button" data-filter="all">☷ &nbsp;All Books</button>
+      <button class="filter-btn" type="button" data-filter="Short story">Stories</button>
+      <button class="filter-btn" type="button" data-filter="Story">Fiction</button>
+      <select class="sort-select" id="sortBooks" aria-label="Sort books">
+        <option value="featured">Sort: Featured</option>
+        <option value="az">Name: A to Z</option>
+        <option value="za">Name: Z to A</option>
+      </select>
+    </nav>
+
+    <div class="result-line"><span id="bookCount" aria-live="polite"></span><strong>Buy ₹50 · Rent ₹25</strong></div>
+    <section class="book-grid" id="bookGrid" aria-label="All books"></section>
+    <div class="empty-state" id="emptyState">No books found. Try another title.</div>
+  </main>
+
+  <footer>© <span id="year"></span> The Storyteller Anshuman · Every story begins with a page.</footer>
+
+  <script>
+    // Add future titles here. Give every book a unique ID and its own cover/preview.
+    // Homepage stays unchanged as the catalogue grows.
+    const books = [
+      {
+        id: 'the-dream-past', title: 'The Dream Past', type: 'Short story',
+        description: 'A story by Anshuman Mohankuda. Enter a world shaped by imagination and emotion.',
+        cover: './dream-past-cover.jpg', buyPrice: 50, rentPrice: 25
+      },
+      {
+        id: 'the-key', title: 'The Key', type: 'Story',
+        description: 'Discover another story from The Storyteller Anshuman.',
+        cover: './the-key-cover.jpg', buyPrice: 50, rentPrice: 25
+      },
+      {
+        id: 'down-world', title: 'Down World', type: 'Story',
+        description: 'Explore a further story in the growing collection.',
+        cover: './down-world-cover.jpg', buyPrice: 50, rentPrice: 25
+      }
+    ];
+
+    const grid = document.getElementById('bookGrid');
+    const search = document.getElementById('bookSearch');
+    const count = document.getElementById('bookCount');
+    const empty = document.getElementById('emptyState');
+    const sort = document.getElementById('sortBooks');
+    let activeFilter = 'all';
+
+    function renderBooks() {
+      const term = search.value.trim().toLowerCase();
+      let filtered = books.filter(book => {
+        const matchesSearch = [book.title, book.type, book.description].join(' ').toLowerCase().includes(term);
+        const matchesFilter = activeFilter === 'all' || book.type.toLowerCase() === activeFilter.toLowerCase();
+        return matchesSearch && matchesFilter;
+      });
+      if (sort.value === 'az') filtered.sort((a, b) => a.title.localeCompare(b.title));
+      if (sort.value === 'za') filtered.sort((a, b) => b.title.localeCompare(a.title));
+
+      grid.innerHTML = filtered.map(book => `
+        <article class="book-card">
+          <div class="cover-area">
+            <img src="${book.cover}" alt="${book.title} book cover" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span class="cover-fallback">${book.title}</span>
+          </div>
+          <div class="book-info">
+            <div class="book-type">${book.type}</div>
+            <h2>${book.title}</h2>
+            <p class="description">${book.description}</p>
+            <div class="prices">
+              <div class="price">RENT · 15 DAYS<strong>₹${book.rentPrice}</strong></div>
+              <div class="price">BUY · PERMANENT<strong>₹${book.buyPrice}</strong></div>
+            </div>
+            <div class="actions">
+              <a class="btn btn-preview" href="preview.html?book=${encodeURIComponent(book.id)}">Preview</a>
+              <a class="btn btn-rent" href="details.html?book=${encodeURIComponent(book.id)}&access=rent">Rent</a>
+              <a class="btn btn-buy" href="details.html?book=${encodeURIComponent(book.id)}&access=buy">Buy</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      count.textContent = `${filtered.length} ${filtered.length === 1 ? 'book' : 'books'} found`;
+      empty.style.display = filtered.length ? 'none' : 'block';
+    }
+
+    search.addEventListener('input', renderBooks);
+    sort.addEventListener('change', renderBooks);
+    document.querySelectorAll('.filter-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(item => item.classList.toggle('active', item === button));
+        renderBooks();
+      });
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderBooks();
+  </script>
+</body>
+</html>

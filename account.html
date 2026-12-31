@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Account | The Storyteller Anshuman</title><link rel="stylesheet" href="auth.css"></head><body>
+<header class="topbar"><a class="brand" href="index.html">The Storyteller Anshuman</a><a class="back" href="books.html">Bookstore</a></header>
+<main class="wrap"><div class="eyebrow">Your reading account</div><h1 class="title">My Account</h1><p class="sub" id="welcome">Loading your account…</p><section class="card">
+<div class="notice" id="accountInfo">Checking your reader account…</div><p class="switch"><a class="text-link" href="books.html">Explore books</a></p>
+<button class="submit" id="logoutButton" type="button">Log out</button><div class="message" id="message" role="status"></div>
+</section></main><footer class="footer">© <span id="year"></span> The Storyteller Anshuman</footer>
+<script src="account.js"></script><script>
+document.getElementById("year").textContent=new Date().getFullYear();
+(async()=>{const user=await requireReaderLogin();if(!user)return;document.getElementById("welcome").textContent="Welcome, "+(user.name||"reader")+".";
+document.getElementById("accountInfo").textContent="Signed in as "+(user.email||"your registered email")+". Your book library will appear here when purchases and rentals are connected to your reader account.";})();
+document.getElementById("logoutButton").addEventListener("click",async()=>{try{await readerRequest("logout",{});}catch(_){}sessionStorage.removeItem(READER_SESSION_KEY);location.href="index.html";});
+</script></body></html>
