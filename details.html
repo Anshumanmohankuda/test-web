@@ -1,131 +1,116 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f5ef">
-  <title>Choose Your Access | The Storyteller Anshuman</title>
-  <style>
-    :root{--bg:#f3f5ef;--surface:#fffefa;--surface-soft:#eaf0e8;--green:#315f50;--green-dark:#244a3e;--green-pale:#dce9df;--gold:#b49a63;--ink:#27352f;--muted:#6e7971;--line:#dce3d9;--shadow:0 14px 38px rgba(43,75,61,.08)}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Arial,sans-serif}
-    .sitebar{background:rgba(255,254,250,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
-    .sitebar-inner{width:min(1080px,92%);margin:auto;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .brand{font:italic 700 18px Georgia,serif;color:var(--green);text-decoration:none}.back{color:var(--green);text-decoration:none;font-size:14px;font-weight:700}
-    .wrap{width:min(920px,92%);margin:34px auto 50px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2.5px;font-weight:700;text-transform:uppercase}
-    h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.18}h1{font-size:clamp(30px,6vw,44px);margin:8px 0 10px}h2{font-size:24px;margin:0 0 5px}
-    .intro{max-width:650px;color:var(--muted);margin:0 0 26px}.layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
-    .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:24px}.book-card{background:linear-gradient(145deg,#fffefa,#edf3ec);text-align:center;position:sticky;top:88px}
-    .cover-wrap{height:260px;display:flex;align-items:center;justify-content:center;margin:4px auto 18px}.cover{max-width:180px;max-height:250px;width:auto;height:auto;object-fit:contain;border-radius:5px;box-shadow:0 12px 25px rgba(28,43,34,.16)}
-    .book-title{font:500 25px/1.2 Georgia,serif;margin:0 0 8px}.book-note{font-size:13px;color:var(--muted);margin:0}.availability{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-size:12px;font-weight:700;background:var(--green-pale);padding:6px 11px;border-radius:999px;margin-top:15px}
-    .dot{width:7px;height:7px;border-radius:50%;background:#4f8b68}.form-card h2{margin-bottom:5px}.section-note{color:var(--muted);font-size:13px;margin:0 0 18px}
-    label.field-label{display:block;font-weight:700;font-size:14px;margin:17px 0 7px}.control{width:100%;border:1px solid #d5ded4;border-radius:12px;background:#fff;padding:14px 15px;color:var(--ink);font:inherit;font-size:16px;outline:none;transition:border-color .2s,box-shadow .2s}.control:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(49,95,80,.12)}
-    .field-note{display:block;background:#f1f5ee;border-left:3px solid var(--gold);padding:10px 12px;margin:8px 0 9px;border-radius:0 9px 9px 0;color:#66736a;font-size:12px;line-height:1.5}
-    .access-label{margin-top:22px!important}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice{position:relative;display:block;border:1.5px solid var(--line);border-radius:15px;padding:15px;background:#fff;cursor:pointer;transition:all .2s}.choice:has(input:checked){border-color:var(--green);background:#f0f5ef;box-shadow:0 0 0 2px rgba(49,95,80,.08)}.choice input{accent-color:var(--green);margin:0 7px 0 0}.choice-name{font-weight:700}.price{display:block;font:700 25px Georgia,serif;color:var(--green);margin:8px 0 1px}.choice small{color:var(--muted);font-size:12px}
-    .summary{margin-top:17px;background:var(--surface-soft);border-radius:13px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.summary span{font-size:13px;color:var(--muted)}.summary strong{color:var(--green);font-size:19px}
-    button{width:100%;margin-top:19px;border:0;border-radius:999px;background:var(--green);color:white;padding:16px 20px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 7px 16px rgba(49,95,80,.18);transition:transform .2s,background .2s}button:hover{background:var(--green-dark);transform:translateY(-1px)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}.secure-note{text-align:center;color:var(--muted);font-size:12px;margin:11px 0 0}
-    footer{text-align:center;color:var(--muted);font-size:13px;margin:28px 0 0}footer a{color:var(--green);text-decoration:none;font-weight:700}.book-status{font-size:12px;color:var(--green);min-height:18px;margin:8px 0 0}
-    @media(max-width:700px){.wrap{margin:25px auto 38px}.layout{grid-template-columns:1fr;gap:16px}.book-card{position:static;padding:18px}.cover-wrap{height:190px;margin:0 auto 10px}.cover{max-height:180px;max-width:140px}.book-title{font-size:22px}.form-card{padding:20px}.sitebar-inner{min-height:58px}.brand{font-size:16px}}
-    @media(max-width:380px){.choices{gap:8px}.choice{padding:12px}.price{font-size:22px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f5ef">
+<title>Choose Access | The Storyteller Anshuman</title>
+<style>
+:root{--bg:#f2f5ef;--surface:#fffefa;--ink:#263b32;--muted:#718078;--green:#315f50;--green-dark:#244a3e;--line:#dce5da;--soft:#edf3eb}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#f4f6f0,#edf3eb 55%,#f8f5eb);color:var(--ink);font:16px/1.6 Arial,sans-serif;min-height:100vh}
+.wrap{width:min(680px,92%);margin:auto;padding:22px 0 35px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}
+.brand{font:italic 700 20px Georgia,serif;color:var(--green)}
+.back{color:var(--green);text-decoration:none;font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,32px);box-shadow:0 16px 40px rgba(39,69,55,.09)}
+.eyebrow{color:#b69a61;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin:0 0 8px}
+h1{font:clamp(2rem,7vw,2.8rem)/1.15 Georgia,serif;margin:0 0 10px}
+.intro{color:var(--muted);margin:0 0 26px}
+.book-box{background:linear-gradient(135deg,#f4f7f1,#fbfaf4);border:1px solid var(--line);border-radius:17px;padding:19px;margin-bottom:24px}
+.book-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.book-title{font:700 23px Georgia,serif;margin-top:5px}
+.reader{color:var(--muted);font-size:13px;margin-top:7px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.option{background:#fff;border:2px solid var(--line);border-radius:19px;padding:18px 15px;cursor:pointer;text-align:left;color:var(--ink);transition:.2s;margin:0}
+.option.selected{border-color:var(--green);background:#f0f5ef;box-shadow:0 5px 15px rgba(49,95,80,.10)}
+.option:focus-visible{outline:3px solid #b69a61;outline-offset:3px}
+.option-name{font-size:19px;font-weight:700}
+.price{display:block;font:700 31px Georgia,serif;color:var(--green);margin:10px 0 3px}
+.option-description{color:var(--muted);font-size:13px}
+.selection{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding:17px;border-top:1px solid var(--line);font-weight:700}
+.total{color:var(--green);font:700 27px Georgia,serif}
+button.continue{width:100%;border:0;border-radius:999px;background:var(--green);color:white;padding:16px;font-size:16px;font-weight:700;margin-top:15px;cursor:pointer}
+button.continue:disabled{opacity:.5;cursor:not-allowed}
+.notice{border:1px solid var(--line);background:var(--soft);color:var(--green-dark);border-radius:13px;padding:13px 15px;margin-top:15px;font-size:14px;overflow-wrap:anywhere}
+.error{border-color:#ead9b8;background:#fbf6e9;color:#705b35}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:25px}
+.hidden{display:none!important}
+@media(max-width:430px){.brand{font-size:17px}.back{font-size:13px}.options{gap:9px}.option{padding:14px 11px}}
+</style>
 </head>
 <body>
-  <header class="sitebar"><div class="sitebar-inner"><a class="brand" href="index.html">The Storyteller Anshuman</a><a class="back" href="books.html">← Back to bookstore</a></div></header>
-  <main class="wrap">
-    <div class="eyebrow">Your next reading journey</div>
-    <h1>Choose how you'd like to read.</h1>
-    <p class="intro">Select a book and access option, then tell us where to send your reading details. Your payment will be verified before access is delivered.</p>
-    <div class="layout">
-      <aside class="card book-card" aria-live="polite">
-        <div class="cover-wrap"><img class="cover" id="bookCover" src="dream-past-cover.jpg" alt="The Dream Past book cover"></div>
-        <h2 class="book-title" id="selectedBookTitle">The Dream Past</h2>
-        <p class="book-note" id="selectedBookNote">A story from The Storyteller Anshuman.</p>
-        <span class="availability"><span class="dot"></span> Available to read</span>
-        <p class="book-status" id="bookStatus"></p>
-      </aside>
-      <section class="card form-card">
-        <h2>Your access details</h2>
-        <p class="section-note">Your selected book and access option can be changed below.</p>
-        <form id="accessForm">
-          <label class="field-label" for="bookChoice">Choose your book</label>
-          <select class="control" id="bookChoice" name="book" required>
-            <option value="the-dream-past">The Dream Past</option>
-            <option value="the-key">The Key</option>
-            <option value="down-world">Down World</option>
-          </select>
-          <label class="field-label" for="readerName">Your name</label>
-          <input class="control" id="readerName" name="readerName" autocomplete="name" required maxlength="80" placeholder="Enter your full name">
-          <label class="field-label" for="readerEmail">Your email address</label>
-          <span class="field-note">Please enter a correct and active email address. Your book link and password will be sent here after successful payment verification. An incorrect email may prevent delivery.</span>
-          <input class="control" id="readerEmail" name="readerEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
-          <label class="field-label access-label">Choose your access</label>
-          <div class="choices">
-            <label class="choice"><input type="radio" name="access" value="buy" checked><span class="choice-name">Buy</span><span class="price">₹50</span><small>Permanent access</small></label>
-            <label class="choice"><input type="radio" name="access" value="rent"><span class="choice-name">Rent</span><span class="price">₹25</span><small>15 days' access</small></label>
-          </div>
-          <div class="summary"><span id="summaryLabel">The Dream Past · Buy</span><strong id="summaryPrice">₹50</strong></div>
-          <button id="continueButton" type="submit">Continue to payment <span aria-hidden="true">→</span></button>
-          <p class="secure-note">Your access is sent only after payment verification.</p>
-        </form>
-      </section>
-    </div>
-    <footer>Questions? Contact <a href="mailto:ansukrish20@gmail.com">ansukrish20@gmail.com</a> or <a href="tel:+916371891095">+91 6371891095</a>.</footer>
-  </main>
-  <script src="account.js"></script>
-  <script>
-    (async function protectCheckoutDetails(){
-      const user = await requireReaderLogin();
-      if (!user) return;
-      const nameField = document.getElementById("readerName");
-      const emailField = document.getElementById("readerEmail");
-      if (nameField && user.name) nameField.value = user.name;
-      if (emailField && user.email) emailField.value = user.email;
-    })();
-  </script>
-  <script>
-    const form=document.getElementById('accessForm');
-    const bookChoice=document.getElementById('bookChoice');
-    const bookStatus=document.getElementById('bookStatus');
-    const continueButton=document.getElementById('continueButton');
-    const paramsFromHome=new URLSearchParams(window.location.search);
-    const books={
-      'the-dream-past':{title:'The Dream Past',cover:'dream-past-cover.jpg',alt:'The Dream Past book cover'},
-      'the-key':{title:'The Key',cover:'the-key-cover.jpg',alt:'The Key book cover'},
-      'down-world':{title:'Down World',cover:'down-world-cover.jpg',alt:'Down World book cover'}
-    };
-    const requestedBook=paramsFromHome.get('book');
-    if(requestedBook&&books[requestedBook])bookChoice.value=requestedBook;
-    const requestedAccess=paramsFromHome.get('access');
-    if(requestedAccess==='buy'||requestedAccess==='rent')document.querySelector('input[name="access"][value="'+requestedAccess+'"]').checked=true;
-
-    function updateSelection(){
-      const book=books[bookChoice.value];
-      if(!book){bookStatus.textContent='This book is not available yet.';continueButton.disabled=true;return;}
-      document.getElementById('bookCover').src=book.cover;
-      document.getElementById('bookCover').alt=book.alt;
-      document.getElementById('selectedBookTitle').textContent=book.title;
-      document.getElementById('selectedBookNote').textContent='A story from The Storyteller Anshuman.';
-      bookStatus.textContent='';
-      const access=document.querySelector('input[name="access"]:checked').value;
-      const price=access==='buy'?'₹50':'₹25';
-      document.getElementById('summaryLabel').textContent=book.title+' · '+(access==='buy'?'Buy':'Rent');
-      document.getElementById('summaryPrice').textContent=price;
-      continueButton.disabled=false;
-    }
-    bookChoice.addEventListener('change',updateSelection);
-    document.querySelectorAll('input[name="access"]').forEach(input=>input.addEventListener('change',updateSelection));
-    updateSelection();
-
-    form.addEventListener('submit',function(e){
-      e.preventDefault();
-      if(!form.reportValidity())return;
-      if(!books[bookChoice.value]){alert('This book is not available yet. Please choose an available book.');return;}
-      const name=document.getElementById('readerName').value.trim();
-      const email=document.getElementById('readerEmail').value.trim();
-      const access=document.querySelector('input[name="access"]:checked').value;
-      if(!name||!email){alert('Please enter your name and email address.');return;}
-      const nextParams=new URLSearchParams({book:bookChoice.value,name:name,email:email,access:access});
-      window.location.href='payment.html?'+nextParams.toString();
-    });
-  </script>
+<main class="wrap">
+<header>
+  <div class="brand">The Storyteller Anshuman</div>
+  <a class="back" href="books.html">← Back to bookstore</a>
+</header>
+<section class="panel">
+  <p class="eyebrow">Secure checkout</p>
+  <h1>Choose your access</h1>
+  <p class="intro">Select how you would like to read your book.</p>
+  <div class="book-box">
+    <div class="book-label">Your selected book</div>
+    <div class="book-title" id="bookTitle">Loading book...</div>
+    <div class="reader" id="readerInfo">Checking your reader account...</div>
+  </div>
+  <div class="options">
+    <button class="option selected" id="buyOption" type="button" aria-pressed="true">
+      <span class="option-name">Buy</span><span class="price">₹50</span><span class="option-description">Permanent access</span>
+    </button>
+    <button class="option" id="rentOption" type="button" aria-pressed="false">
+      <span class="option-name">Rent</span><span class="price">₹25</span><span class="option-description">15 days' access</span>
+    </button>
+  </div>
+  <div class="selection"><span id="accessLabel">Buy — Permanent access</span><span class="total" id="totalAmount">₹50</span></div>
+  <div class="notice">🔒 After successful payment verification, your book will automatically appear in My Account → My Books.</div>
+  <button class="continue" id="continueButton" type="button" disabled>Payment setup in progress</button>
+  <div class="notice hidden" id="message" role="status"></div>
+</section>
+<footer>The Storyteller Anshuman · Secure Reader Access</footer>
+</main>
+<script>
+const API_URL="https://storyteller-login-intrface.thestorytelleranshuman.workers.dev/";
+const params=new URLSearchParams(location.search);
+const bookSlug=(params.get("book")||"the-dream-past").trim().toLowerCase();
+const bookNames={"the-dream-past":"The Dream Past","dream-past":"The Dream Past","the-key":"The Key","down-world":"Down World"};
+const bookTitle=bookNames[bookSlug];
+const bookTitleElement=document.getElementById("bookTitle");
+const readerInfo=document.getElementById("readerInfo");
+const buyOption=document.getElementById("buyOption");
+const rentOption=document.getElementById("rentOption");
+const accessLabel=document.getElementById("accessLabel");
+const totalAmount=document.getElementById("totalAmount");
+const continueButton=document.getElementById("continueButton");
+const message=document.getElementById("message");
+let selectedAccess=params.get("access")==="rent"?"rent":"buy";
+function showMessage(text,isError=false){message.textContent=text;message.classList.remove("hidden","error");if(isError)message.classList.add("error")}
+function selectAccess(type){
+ selectedAccess=type;const buying=type==="buy";
+ buyOption.classList.toggle("selected",buying);rentOption.classList.toggle("selected",!buying);
+ buyOption.setAttribute("aria-pressed",String(buying));rentOption.setAttribute("aria-pressed",String(!buying));
+ accessLabel.textContent=buying?"Buy — Permanent access":"Rent — 15 days' access";
+ totalAmount.textContent=buying?"₹50":"₹25";
+ const newParams=new URLSearchParams(location.search);newParams.set("book",bookSlug);newParams.set("access",type);
+ history.replaceState({},"","payment.html?"+newParams.toString());
+}
+buyOption.addEventListener("click",()=>selectAccess("buy"));
+rentOption.addEventListener("click",()=>selectAccess("rent"));
+async function checkReader(){
+ if(!bookTitle){bookTitleElement.textContent="Book unavailable";readerInfo.textContent="Please return to the bookstore.";showMessage("This book is not available.",true);return}
+ bookTitleElement.textContent=bookTitle;selectAccess(selectedAccess);
+ const token=sessionStorage.getItem("sta_session");
+ if(!token){location.replace("login.html?next="+encodeURIComponent("payment.html"+location.search));return}
+ try{
+  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"me"})});
+  const result=await response.json();
+  if(!response.ok||!result.success||!result.reader){sessionStorage.removeItem("sta_session");location.replace("login.html?next="+encodeURIComponent("payment.html"+location.search));return}
+  readerInfo.textContent="Logged in as "+result.reader.name;
+  continueButton.disabled=true;continueButton.textContent="Payment setup in progress";
+ }catch(error){readerInfo.textContent="Unable to verify your account.";showMessage("Could not connect to your reader account. Please try again.",true)}
+}
+continueButton.addEventListener("click",()=>showMessage("The new test payment service is not connected yet. No payment has been taken and no book has been unlocked."));
+checkReader();
+</script>
 </body>
 </html>
