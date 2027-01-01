@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f4ed"><title>Create Reader Account | The Storyteller Anshuman</title><link rel="stylesheet" href="auth.css"></head>
+<body><header class="topbar"><a class="brand" href="index.html">The Storyteller Anshuman</a><a class="back" href="books.html">← Back to bookstore</a></header>
+<main class="wrap"><div class="eyebrow">Join our reading community</div><h1 class="title">Create your account</h1><p class="sub">One account. Every story you unlock.</p>
+<section class="card"><form id="registerForm">
+<div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" minlength="2" maxlength="100" required></div>
+<div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="password">Create password</label><input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><div class="password-hint">Use at least 8 characters. Avoid using a password you use elsewhere.</div></div>
+<div class="field"><label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div>
+<button class="submit" type="submit" id="registerButton">Create Account</button><div class="message" id="message" role="status"></div>
+</form><p class="switch">Already have an account? <a class="text-link" id="loginLink" href="login.html">Login</a></p>
+<div class="notice">A verification email will be sent. Your account becomes active after you verify your email.</div></section></main>
+<footer class="footer">© <span id="year"></span> The Storyteller Anshuman</footer>
+<script src="account.js"></script><script>
+document.getElementById("year").textContent=new Date().getFullYear();
+const params=new URLSearchParams(location.search), next=safeNextPath(params.get("next"));
+document.getElementById("loginLink").href="login.html?next="+encodeURIComponent(next);
+document.getElementById("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault(); const p=document.getElementById("password").value, c=document.getElementById("confirm").value;
+ if(p!==c){readerMessage("The passwords do not match. Please check and try again.","error");return;}
+ const button=document.getElementById("registerButton");button.disabled=true;
+ try{
+  const data=await readerRequest("register",{name:document.getElementById("name").value.trim(),email:document.getElementById("email").value.trim(),password:p},null);
+  readerMessage(data.message||"Account created. Please check your email to verify your account.","success");
+  e.target.reset();
+ }catch(err){readerMessage(err.message,"error");}
+ finally{button.disabled=false;}
+});
+</script></body></html>

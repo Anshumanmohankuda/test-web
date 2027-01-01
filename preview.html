@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#edf1e9">
+<title>Book Preview | The Storyteller Anshuman</title>
+<style>
+:root{--sage:#edf1e9;--cream:#fbfaf5;--green:#315f50;--deep:#244b3e;--gold:#b49a62;--ink:#26352e;--muted:#69766e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sage);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+header{background:rgba(251,250,245,.96);border-bottom:1px solid #dce3d9;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:bold;font-style:italic;color:var(--green);font-size:18px}
+header a,.text-link{color:var(--green);text-decoration:none;font:600 13px Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:30px 18px 42px}
+.intro{text-align:center;margin-bottom:22px}
+.kicker{font:700 10px Arial,sans-serif;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+h1{font-size:clamp(27px,5vw,40px);font-weight:normal;margin:8px 0;color:var(--deep)}
+.subtitle{color:var(--muted);font-size:14px;margin:0}
+.reader{background:#e2e8df;border:1px solid #d2dbd0;border-radius:20px;padding:clamp(12px,3vw,26px);box-shadow:0 14px 36px rgba(38,63,49,.09)}
+.book-stage{perspective:1800px;display:flex;justify-content:center;align-items:center;min-height:380px}
+.page-wrap{position:relative;width:min(100%,510px);background:#fff;box-shadow:0 10px 28px rgba(28,42,34,.2);border-radius:3px;overflow:hidden;transform-origin:left center}
+.page-wrap.turning{animation:turn .48s ease}
+@keyframes turn{0%{transform:rotateY(0);opacity:1}45%{transform:rotateY(-13deg);opacity:.72}100%{transform:rotateY(0);opacity:1}}
+.page-wrap img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:white}
+.controls{display:flex;justify-content:center;align-items:center;gap:18px;padding:18px 0 4px}
+.navbtn{border:0;border-radius:30px;background:var(--green);color:white;padding:12px 22px;font:600 13px Arial,sans-serif;cursor:pointer;box-shadow:0 4px 12px #315f5028}
+.navbtn:disabled{opacity:.35;cursor:not-allowed}
+.counter{font:600 12px Arial,sans-serif;color:var(--muted);min-width:105px;text-align:center}
+.hint{text-align:center;color:var(--muted);font:12px Arial,sans-serif;margin:10px 0 0}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:24px 0 0}
+.action{display:inline-block;text-decoration:none;border-radius:28px;padding:13px 23px;font:600 13px Arial,sans-serif}
+.buy{background:var(--green);color:white}.rent{border:1px solid var(--green);color:var(--green);background:transparent}
+.reader-tools{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.toolbtn{border:1px solid #cbd7ca;background:#fbfaf5;color:var(--green);border-radius:22px;padding:9px 14px;font:600 12px Arial,sans-serif;cursor:pointer;position:relative;z-index:10002;pointer-events:auto;touch-action:manipulation}
+.reader:fullscreen,.reader.fullscreen-fallback{position:fixed;inset:0;z-index:9999;border:0;border-radius:0;margin:0;padding:18px;background:var(--sage);display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.reader:fullscreen .book-stage,.reader.fullscreen-fallback .book-stage{flex:1;min-height:0}
+.reader:fullscreen .page-wrap img,.reader.fullscreen-fallback .page-wrap img{max-height:78vh;width:auto;max-width:min(92vw,900px)}
+.reader:fullscreen .page-wrap,.reader.fullscreen-fallback .page-wrap{width:auto;max-width:94vw}
+.reader:fullscreen .reader-tools,.reader.fullscreen-fallback .reader-tools{position:fixed;top:14px;right:16px;z-index:10001;pointer-events:auto}
+.reader:fullscreen .controls,.reader.fullscreen-fallback .controls{padding-bottom:10px}
+.reader:fullscreen .hint,.reader.fullscreen-fallback .hint{margin-bottom:4px}
+.note{text-align:center;color:var(--muted);font:12px/1.6 Arial,sans-serif;margin-top:20px}
+.cover-only .controls,.cover-only .hint{display:none}
+.cover-only .book-stage{min-height:0}
+.cover-only .page-wrap{width:min(100%,510px)}
+@media(max-width:560px){header{padding:13px 16px}.brand{font-size:15px}main{padding:24px 12px}.reader{padding:10px}.book-stage{min-height:300px}.page-wrap img{max-height:62vh}.controls{gap:10px}.navbtn{padding:11px 16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">The Storyteller Anshuman</div><a href="books.html">← Back to bookstore</a></header>
+<main>
+  <section class="intro">
+    <div class="kicker">A sample from the book</div>
+    <h1 id="bookTitle">The Dream Past</h1>
+    <p class="subtitle">Written by Anshuman Mohankuda</p>
+  </section>
+  <section class="reader" id="reader" aria-label="Book preview reader">
+    <div class="reader-tools">
+      <button class="toolbtn" id="soundToggle" type="button" aria-pressed="false">♫ Sound: Off</button>
+      <button class="toolbtn" id="expandToggle" type="button">⛶ Enlarge</button>
+    </div>
+    <div class="book-stage">
+      <div class="page-wrap" id="pageWrap">
+        <img id="bookPage" src="preview-assets/dream-past-cover.jpg" alt="The Dream Past book cover">
+      </div>
+    </div>
+    <div class="controls">
+      <button class="navbtn" id="prev" type="button" disabled>← Previous</button>
+      <span class="counter" id="counter">Cover · 1 of 5</span>
+      <button class="navbtn" id="next" type="button">Next →</button>
+    </div>
+    <p class="hint" id="hint">Turn pages using the buttons, swipe left or right, or use your keyboard arrows.</p>
+  </section>
+  <div class="actions">
+    <a class="action rent" id="rentLink" href="details.html?book=the-dream-past&amp;access=rent">Rent · ₹25 / 15 days</a>
+    <a class="action buy" id="buyLink" href="details.html?book=the-dream-past&amp;access=buy">Buy · ₹50</a>
+  </div>
+  <p class="note" id="previewNote">You're viewing selected sample pages. Purchase or rent the book to receive full reading access.</p>
+</main>
+<audio id="pageTurnAudio" preload="auto" src="preview-assets/page-turn.mp3"></audio>
+<script>
+const bookCatalog={
+ "the-dream-past":{
+  title:"The Dream Past",cover:"preview-assets/dream-past-cover.jpg",coverAlt:"The Dream Past book cover",coverOnly:false,
+  pages:[
+   {src:"preview-assets/dream-past-cover.jpg",label:"Cover",alt:"The Dream Past cover"},
+   {src:"preview-assets/page-3.jpg",label:"Printed page 3",alt:"Title page"},
+   {src:"preview-assets/page-4.jpg",label:"Printed page 4",alt:"Copyright page"},
+   {src:"preview-assets/page-5.jpg",label:"Printed page 5",alt:"The Dream Past story, page 5"},
+   {src:"preview-assets/page-6.jpg",label:"Printed page 6",alt:"The Dream Past story, page 6"}
+  ]
+ },
+ "the-key":{
+  title:"The Key",cover:"preview-assets/the-key-cover.jpg",coverAlt:"The Key book cover",coverOnly:true,
+  pages:[{src:"preview-assets/the-key-cover.jpg",label:"Cover preview",alt:"The Key book cover"}]
+ },
+ "down-world":{
+  title:"Down World",cover:"preview-assets/down-world-cover.jpg",coverAlt:"Down World book cover",coverOnly:true,
+  pages:[{src:"preview-assets/down-world-cover.jpg",label:"Cover preview",alt:"Down World book cover"}]
+ }
+};
+const params=new URLSearchParams(window.location.search);
+const requestedBook=params.get("book")||"the-dream-past";
+const book=bookCatalog[requestedBook]||bookCatalog["the-dream-past"];
+const bookId=bookCatalog[requestedBook]?requestedBook:"the-dream-past";
+document.title="Preview "+book.title+" | The Storyteller Anshuman";
+document.getElementById("bookTitle").textContent=book.title;
+document.getElementById("rentLink").href="details.html?book="+encodeURIComponent(bookId)+"&access=rent";
+document.getElementById("buyLink").href="details.html?book="+encodeURIComponent(bookId)+"&access=buy";
+const reader=document.getElementById("reader");
+if(book.coverOnly){
+ reader.classList.add("cover-only");
+ document.getElementById("previewNote").textContent="You're viewing the cover of this book. Sample pages may be added to this preview later.";
+ document.getElementById("hint").textContent="";
+}
+const pages=book.pages;
+let current=0;
+const img=document.getElementById("bookPage"), counter=document.getElementById("counter");
+const prev=document.getElementById("prev"), next=document.getElementById("next"), wrap=document.getElementById("pageWrap");
+const soundToggle=document.getElementById("soundToggle"), expandToggle=document.getElementById("expandToggle");
+img.src=pages[0].src;img.alt=pages[0].alt;
+counter.textContent=pages[0].label+" · 1 of "+pages.length;
+prev.disabled=true;next.disabled=pages.length===1;
+let soundEnabled=false;
+const pageTurnAudio=document.getElementById("pageTurnAudio");
+pageTurnAudio.volume=0.48;
+function pageSound(){
+ if(!soundEnabled)return;
+ try{pageTurnAudio.pause();pageTurnAudio.currentTime=0;const playback=pageTurnAudio.play();if(playback&&typeof playback.catch==="function")playback.catch(()=>{});}catch(e){}
+}
+soundToggle.addEventListener("click",async(e)=>{
+ e.preventDefault();e.stopPropagation();
+ soundEnabled=!soundEnabled;
+ soundToggle.textContent=soundEnabled?"♫ Sound: On":"♫ Sound: Off";
+ soundToggle.setAttribute("aria-pressed",String(soundEnabled));
+ if(soundEnabled){try{pageTurnAudio.currentTime=0;await pageTurnAudio.play();}catch(e){soundToggle.textContent="♫ Sound: On · Turn a page";}}
+});
+async function toggleExpand(e){
+ if(e){e.preventDefault();e.stopPropagation();}
+ const isNativeFullscreen=document.fullscreenElement===reader;
+ const isFallback=reader.classList.contains("fullscreen-fallback");
+ try{
+  if(isNativeFullscreen){await document.exitFullscreen();}
+  else if(isFallback){reader.classList.remove("fullscreen-fallback");}
+  else if(reader.requestFullscreen){await reader.requestFullscreen();}
+  else{reader.classList.add("fullscreen-fallback");}
+ }catch(err){if(isNativeFullscreen){reader.classList.remove("fullscreen-fallback");}else{reader.classList.add("fullscreen-fallback");}}
+ updateExpandLabel();
+}
+function updateExpandLabel(){
+ const expanded=document.fullscreenElement===reader||reader.classList.contains("fullscreen-fallback");
+ expandToggle.textContent=expanded?"⤢ Exit full screen":"⛶ Enlarge";
+}
+expandToggle.addEventListener("click",toggleExpand);
+document.addEventListener("fullscreenchange",updateExpandLabel);
+document.addEventListener("fullscreenerror",()=>{reader.classList.add("fullscreen-fallback");updateExpandLabel();});
+function show(index){
+ const nextIndex=Math.max(0,Math.min(pages.length-1,index));
+ if(nextIndex===current)return;
+ current=nextIndex;pageSound();
+ wrap.classList.remove("turning");void wrap.offsetWidth;wrap.classList.add("turning");
+ img.src=pages[current].src;img.alt=pages[current].alt;
+ counter.textContent=pages[current].label+" · "+(current+1)+" of "+pages.length;
+ prev.disabled=current===0;next.disabled=current===pages.length-1;
+}
+prev.addEventListener("click",()=>show(current-1));
+next.addEventListener("click",()=>show(current+1));
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")show(current+1);if(e.key==="ArrowLeft")show(current-1)});
+let startX=0;
+wrap.addEventListener("touchstart",e=>{startX=e.changedTouches[0].screenX},{passive:true});
+wrap.addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-startX;if(Math.abs(dx)>45)show(current+(dx<0?1:-1))},{passive:true});
+</script>
+</body></html>
