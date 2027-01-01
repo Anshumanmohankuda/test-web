@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f1e8">
+<title>Meet Our Authors | The Storyteller Anshuman</title>
+<style>
+:root{--paper:#f5f1e8;--cream:#fffdf8;--ink:#23352e;--muted:#718078;--green:#244f42;--gold:#b58b4c;--line:#dcded2;--shadow:0 14px 38px #24372d12}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0,#e9eee3 0,transparent 38%),var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif;line-height:1.6}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;padding:13px max(5%,calc((100% - 1160px)/2));background:#fffdf8ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font:italic 20px Georgia,serif;color:var(--green);text-decoration:none;white-space:nowrap}.navlinks{display:flex;gap:8px;margin-left:auto}.navlinks a{color:var(--green);text-decoration:none;font-size:13px;font-weight:700;padding:9px 13px;border-radius:30px}.navlinks a.active,.navlinks a:hover{background:#e9eee5}
+main{max-width:1100px;margin:auto;padding:42px 22px 75px}.hero{padding:38px;border-radius:24px;background:linear-gradient(115deg,#214a3d,#376b57 72%,#64846b);color:#fff;box-shadow:var(--shadow)}.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#dfc18c;font-weight:700}.hero h1{font:normal clamp(34px,5vw,52px)/1.12 Georgia,serif;margin:10px 0}.hero p{max-width:650px;margin:0;color:#e1e9df;font:16px Georgia,serif}
+.heading{margin:35px 2px 14px;font:normal 29px Georgia,serif}.profile{display:grid;grid-template-columns:260px 1fr;gap:30px;align-items:center;padding:26px;border:1px solid var(--line);border-radius:22px;background:var(--cream);box-shadow:var(--shadow);animation:rise .55s both}.portrait{min-height:270px;border-radius:16px;background:linear-gradient(145deg,#e5ecdf,#f3ead9);display:grid;place-items:center;border:1px solid #d9dfd4;color:var(--green);font:italic 64px Georgia,serif}.portrait span{font-size:13px;letter-spacing:2px;text-transform:uppercase}.name{font:normal clamp(28px,4vw,38px) Georgia,serif;margin:4px 0;color:var(--green)}.role{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}.bio{color:#596960;max-width:650px}.works{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.tag{padding:8px 13px;border:1px solid #d8dfd4;background:#f4f7f0;color:var(--green);border-radius:30px;font-size:12px;font-weight:700}.future{margin-top:20px;padding:17px 20px;border-left:3px solid var(--gold);background:#f7f1e5;border-radius:0 12px 12px 0;color:#6e654f;font:14px Georgia,serif}
+footer{text-align:center;padding:25px;color:var(--muted);font:12px Georgia,serif;border-top:1px solid var(--line)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){.topbar{padding:12px 15px;flex-wrap:wrap}.brand{flex:1}.navlinks{order:2;margin:0;width:100%;flex-wrap:wrap}main{padding:22px 12px 50px}.hero{padding:27px 22px}.profile{grid-template-columns:1fr;padding:16px;gap:18px}.portrait{min-height:190px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head>
+<body>
+<header class="topbar"><a class="brand" href="books.html">The Storyteller Anshuman</a><nav class="navlinks"><a href="books.html">Library</a><a class="active" href="authors.html">About the Author</a><a id="accountLink" href="login.html">Sign in</a></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">The people behind the pages</div><h1>Meet Our Authors</h1><p>Every book begins with an imagination. Every author has a story worth sharing. Discover the voices behind the stories in our library.</p></section>
+<h2 class="heading">Our featured author</h2>
+<article class="profile"><div class="portrait" aria-label="Author portrait placeholder">A<span>Author</span></div><div><div class="role">Author · Founder</div><h2 class="name">Anshuman Mohankuda</h2><p class="bio">Anshuman Mohankuda is the author behind The Storyteller Anshuman. Through imaginative storytelling, he invites readers to explore new worlds, emotions and possibilities. His books bring together curiosity, creativity and a love of stories.</p><div class="works"><span class="tag">The Dream Past</span><span class="tag">The Key</span></div><p><a href="books.html" style="color:var(--green);font-weight:700;text-decoration:none">Explore the books →</a></p></div></article>
+<div class="future">More voices and new author profiles will join this page as our publishing community grows.</div>
+</main><footer>© <span id="year"></span> The Storyteller Anshuman · Stories connect worlds.</footer>
+<script src="account.js"></script><script>document.getElementById('year').textContent=new Date().getFullYear();if(typeof readerSession==='function'&&readerSession()){const a=document.getElementById('accountLink');a.textContent='My Account';a.href='account.html'}</script>
+</body></html>
