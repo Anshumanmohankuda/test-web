@@ -1,3 +1,0 @@
-const API_URL="https://storyteller-login-intrface.thestorytelleranshuman.workers.dev/";
-async function request(action,payload={},token=null){showMessage("Please wait…");try{let h={"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;let r=await fetch(API_URL,{method:"POST",headers:h,body:JSON.stringify({action,...payload})});let d=await r.json();showMessage(d.message||"Request completed.",d.success?"success":"error");return d}catch(e){showMessage("Could not reach the account service. Please try again.","error");return null}}
-function showMessage(s,type=""){let el=document.getElementById("message");if(el){el.textContent=s;el.className=type}}
