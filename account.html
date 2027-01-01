@@ -75,6 +75,12 @@ document.getElementById("year").textContent=new Date().getFullYear();
        card.append(expiry);
      }
 
+     const read=document.createElement("a");
+     read.href="reader/index.html?book="+encodeURIComponent(book.book||"");
+     read.textContent="Read book →";
+     read.className="submit";
+     read.style.cssText="display:block;text-align:center;text-decoration:none;margin-top:10px;";
+     card.append(read);
      list.append(card);
    });
  } catch(error) {
