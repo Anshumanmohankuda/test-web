@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1017">
+<title>The Storyteller Anshuman — Flipbook Reader</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html">THE STORYTELLER <span>ANSHUMAN</span></a>
+  <div class="top-actions">
+    <button id="sound-toggle" type="button" aria-pressed="true">🔊 Sound: On</button>
+    <button id="fullscreen-button" type="button">⛶ Fullscreen</button>
+  </div>
+</header>
+<main class="reader-shell">
+  <section class="heading">
+    <p class="eyebrow">DIGITAL BOOK READER</p>
+    <h1 id="book-title">Loading book…</h1>
+    <p>A reading experience by Anshuman Mohankuda</p>
+  </section>
+  <section class="book-stage" aria-label="Flipbook">
+    <div id="loading">Checking your book access…</div>
+    <div id="book" class="book"></div>
+  </section>
+  <nav class="controls">
+    <button id="previous-button" type="button" disabled>← Previous</button>
+    <span id="page-counter">Page — of —</span>
+    <button id="next-button" type="button" disabled>Next →</button>
+  </nav>
+  <p class="hint">Turn pages using the corners or arrow keys.</p>
+  <p id="status" role="status"></p>
+  <p><a class="back-link" href="../account.html">← Back to My Books</a></p>
+</main>
+<footer>© 2027 Anshuman Mohankuda · All rights reserved</footer>
+<script src="reader.js"></script>
+</body></html>
