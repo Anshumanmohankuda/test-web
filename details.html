@@ -38,22 +38,11 @@ h1{font:clamp(2rem,7vw,2.8rem)/1.15 Georgia,serif;margin:0 0 10px}.intro{color:v
 <button class="continue" id="continue" type="button" disabled>Checking reader account…</button>
 <div class="notice error hidden" id="message" role="status"></div>
 </section><footer>The Storyteller Anshuman · Secure Reader Access</footer></main>
-<script>
-const API="https://storyteller-login-intrface.thestorytelleranshuman.workers.dev/";
-const p=new URLSearchParams(location.search),slug=(p.get("book")||"the-dream-past").toLowerCase();
-const names={"the-dream-past":"The Dream Past","dream-past":"The Dream Past","the-key":"The Key","down-world":"Down World"};
-const title=names[slug],token=sessionStorage.getItem("sta_session");
+<script src="catalog-config.js"></script><script src="account.js"></script><script>
+const p=new URLSearchParams(location.search),slug=(p.get("book")||"the-dream-past").toLowerCase(),api=String(window.STA_CATALOG_API||"").replace(/\/$/,"");
 const buy=document.getElementById("buy"),rent=document.getElementById("rent"),choice=document.getElementById("choice"),amount=document.getElementById("amount"),go=document.getElementById("continue"),msg=document.getElementById("message");
-let access=p.get("access")==="rent"?"rent":"buy",reader=null;
-function select(v){access=v;let b=v==="buy";buy.classList.toggle("selected",b);rent.classList.toggle("selected",!b);buy.setAttribute("aria-pressed",String(b));rent.setAttribute("aria-pressed",String(!b));choice.textContent=b?"Buy — Permanent access":"Rent — 15 days' access";amount.textContent=b?"₹50":"₹25";}
-buy.onclick=()=>select("buy");rent.onclick=()=>select("rent");select(access);
-async function init(){
- document.getElementById("bookTitle").textContent=title||"Book unavailable";
- if(!title){msg.textContent="This book is not available.";msg.classList.remove("hidden");return;}
- if(!token){location.replace("login.html?next="+encodeURIComponent("details.html"+location.search));return;}
- try{let r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"me"})});let d=await r.json();if(!r.ok||!d.success||!d.reader)throw Error("login");reader=d.reader;document.getElementById("readerInfo").textContent="Logged in as "+reader.name;go.disabled=false;go.textContent="Continue to payment →";}
- catch(e){sessionStorage.removeItem("sta_session");location.replace("login.html?next="+encodeURIComponent("details.html"+location.search));}
-}
-go.onclick=()=>{if(!reader)return;location.href="payment.html?book="+encodeURIComponent(slug)+"&access="+encodeURIComponent(access);};
-init();
+let access=p.get("access")==="rent"?"rent":"buy",book=null;
+function select(v){access=v;const buying=v==="buy";buy.classList.toggle("selected",buying);rent.classList.toggle("selected",!buying);buy.setAttribute("aria-pressed",String(buying));rent.setAttribute("aria-pressed",String(!buying));choice.textContent=buying?"Buy — Permanent access":`Rent — ${book?.rent_days||15} days' access`;amount.textContent="₹"+(buying?(book?.buy_price??0):(book?.rent_price??0));}
+buy.onclick=()=>select("buy");rent.onclick=()=>select("rent");
+(async()=>{try{if(!readerSession()){location.replace("login.html?next="+encodeURIComponent("details.html"+location.search));return;}const r=await fetch(api+"/api/catalog",{cache:"no-store"}),d=await r.json();if(!r.ok||!d.success)throw Error(d.message||"Catalogue unavailable.");book=(d.books||[]).find(x=>x.slug===slug);if(!book||book.status!=="available"){document.getElementById("bookTitle").textContent="Book not currently available";msg.textContent="This title is not available for purchase or rental right now.";msg.classList.remove("hidden");go.disabled=true;return;}document.getElementById("bookTitle").textContent=book.title;select(access);const owned=await fetch(api+"/api/my-access",{headers:{Authorization:"Bearer "+readerSession()},cache:"no-store"});const od=await owned.json();if(owned.ok&&od.success&&(od.books||[]).some(x=>x.slug===slug)){msg.textContent="You already have access to this book. Open My Library to read it.";msg.classList.remove("hidden");go.textContent="Open My Library";go.disabled=false;go.onclick=()=>location.href="account.html";return;}const user=await readerRequest("me");document.getElementById("readerInfo").textContent="Logged in as "+user.reader.name;go.disabled=false;go.textContent="Continue to payment →";go.onclick=()=>location.href="payment.html?book="+encodeURIComponent(slug)+"&access="+encodeURIComponent(access);}catch(e){msg.textContent=e.message||"Could not load this book.";msg.classList.remove("hidden");go.disabled=true;}})();
 </script></body></html>

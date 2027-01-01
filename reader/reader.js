@@ -12,15 +12,7 @@ const stage = document.querySelector(".book-stage");
 const soundToggle = document.getElementById("sound-toggle");
 const params = new URLSearchParams(location.search);
 const rawBook = (params.get("book") || "").toLowerCase().trim();
-const bookMap = {
-  "the-dream-past": { key: "the-dream-past", title: "The Dream Past" },
-  "dream-past": { key: "the-dream-past", title: "The Dream Past" },
-  "the dream past": { key: "the-dream-past", title: "The Dream Past" },
-  "the-key": { key: "the-key", title: "The Key to Two Universe" },
-  "the key": { key: "the-key", title: "The Key to Two Universe" },
-  "the key to two universe": { key: "the-key", title: "The Key to Two Universe" }
-};
-const selected = bookMap[rawBook] || bookMap[rawBook.replace(/\\s+/g, "-")];
+const selected = rawBook ? { key: rawBook, title: rawBook.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()) } : null;
 let flip = null, objectUrl = null, soundEnabled = true;
 const pageSound = new Audio(PAGE_SOUND_PATH);
 pageSound.preload = "auto";
@@ -114,26 +106,28 @@ async function loadPdf(source) {
 async function start() {
   if (!selected) { showError("Book not recognized. Please open it from My Books."); return; }
   document.getElementById("book-title").textContent = selected.title;
-  const token = sessionStorage.getItem("sta_session");
+  const token = readerSession();
   if (!token) {
     location.replace("../login.html?next=" + encodeURIComponent("reader/index.html?book=" + rawBook));
     return;
   }
   try {
     loadingEl.textContent = "Verifying your book access…";
-    const response = await fetch(API + "read-book?book=" + encodeURIComponent(selected.key), {
+    const response = await fetch(window.STA_CATALOG_API.replace(/\/$/,"") + "/api/read-book?book=" + encodeURIComponent(selected.key), {
       method: "GET", headers: { "Authorization": "Bearer " + token }
     });
     if (!response.ok) {
       let message = "Your book could not be opened.";
       try { const data = await response.json(); if (data.message) message = data.message; } catch (_) {}
       if (response.status === 401) {
-        sessionStorage.removeItem("sta_session");
+        clearReaderSession();
         location.replace("../login.html?next=" + encodeURIComponent("reader/index.html?book=" + rawBook));
         return;
       }
       throw new Error(message);
     }
+    const realTitle = response.headers.get("X-Book-Title");
+    if (realTitle) document.getElementById("book-title").textContent = realTitle;
     const blob = await response.blob();
     if (!blob.size) throw new Error("The book file is empty.");
     objectUrl = URL.createObjectURL(blob);

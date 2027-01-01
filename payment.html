@@ -10,40 +10,10 @@
 <button class="button" id="testPay" type="button" style="width:100%;border:0;cursor:pointer;background:#315f50;pointer-events:auto">Complete fake payment</button>
 <div class="notice" id="result" role="status" aria-live="polite"></div>
 </section><footer class="footer">The Storyteller Anshuman · Secure Reader Access</footer></main>
-<script>
-const API="https://storyteller-login-intrface.thestorytelleranshuman.workers.dev/";
-const p=new URLSearchParams(location.search);
-const slug=(p.get("book")||"the-dream-past").toLowerCase();
-const access=p.get("access")==="rent"?"rent":"buy";
-const names={"the-dream-past":"The Dream Past","dream-past":"The Dream Past","the-key":"The Key","down-world":"Down World"};
-const bookMap={"the-dream-past":"the-dream-past","dream-past":"the-dream-past","the-key":"the-key"};
-const book=bookMap[slug];
-const token=sessionStorage.getItem("sta_session");
-const result=document.getElementById("result");
-document.getElementById("book").textContent=names[slug]||"Unknown book";
-document.getElementById("access").textContent=access==="rent"?"Rent — 15 days":"Buy — Permanent";
-document.getElementById("amount").textContent=access==="rent"?"₹25":"₹50";
-const button=document.getElementById("testPay");
-(async()=>{
- if(!token){location.replace("login.html?next="+encodeURIComponent("payment.html"+location.search));return;}
- if(!book){result.textContent="This book is not configured for test access.";button.disabled=true;return;}
- try{
-  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"me"})});
-  const d=await r.json();if(!r.ok||!d.success||!d.reader)throw Error();
-  document.getElementById("reader").textContent=d.reader.name;
- }catch(e){sessionStorage.removeItem("sta_session");location.replace("login.html?next="+encodeURIComponent("payment.html"+location.search));}
-})();
-let testGranted=false;
-button.addEventListener("click",async()=>{
- if(testGranted){location.href="account.html";return;}
- button.disabled=true;button.textContent="Processing test access…";result.textContent="";
- try{
-  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"test_grant_access",book,access_type:access})});
-  const d=await r.json();if(!r.ok||!d.success)throw new Error(d.message||"Test access failed.");
-  result.textContent="Test access granted. Order ID: "+d.order_id;
-  testGranted=true;
-  button.disabled=false;
-  button.textContent="Test successful — open My Books";
- }catch(e){result.textContent=e.message||"Could not complete test access.";button.disabled=false;button.textContent="Try fake payment again";}
-});
+<script src="catalog-config.js"></script><script src="account.js"></script><script>
+const p=new URLSearchParams(location.search),slug=(p.get("book")||"the-dream-past").toLowerCase(),access=p.get("access")==="rent"?"rent":"buy",api=String(window.STA_CATALOG_API||"").replace(/\/$/,"");
+const result=document.getElementById("result"),button=document.getElementById("testPay");
+let book=null,readerToken=readerSession(),testGranted=false;
+(async()=>{try{if(!readerToken){location.replace("login.html?next="+encodeURIComponent("payment.html"+location.search));return;}const r=await fetch(api+"/api/catalog",{cache:"no-store"}),d=await r.json();if(!r.ok||!d.success)throw Error(d.message||"Catalogue unavailable.");book=(d.books||[]).find(x=>x.slug===slug);if(!book||book.status!=="available")throw Error("This book is not currently available.");document.getElementById("book").textContent=book.title;document.getElementById("access").textContent=access==="rent"?`Rent — ${book.rent_days||15} days`:"Buy — Permanent";document.getElementById("amount").textContent="₹"+(access==="rent"?book.rent_price:book.buy_price);const me=await readerRequest("me");document.getElementById("reader").textContent=me.reader.name;result.textContent="TEST WEBSITE ONLY: no real payment is being collected. Test access can only be granted if TEST_MODE is enabled on the Reader Accounts Worker.";button.disabled=false;}catch(e){result.textContent=e.message||"Unable to load checkout.";button.disabled=true;}})();
+button.addEventListener("click",async()=>{if(testGranted){location.href="account.html";return;}if(!book)return;button.disabled=true;button.textContent="Processing test access…";try{const d=await readerRequest("test_grant_access",{book:slug,access_type:access});result.textContent="Test access granted. Order ID: "+d.order_id;testGranted=true;button.disabled=false;button.textContent="Test successful — open My Books";}catch(e){result.textContent=e.message||"Test access failed.";button.disabled=false;button.textContent="Try test access again";}});
 </script></body></html>

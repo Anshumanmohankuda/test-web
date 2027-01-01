@@ -156,99 +156,67 @@
       </select>
     </nav>
 
-    <div class="result-line"><span id="bookCount" aria-live="polite"></span><strong>Buy ₹50 · Rent ₹25</strong></div>
+    <div class="result-line"><span id="bookCount" aria-live="polite"></span><strong>Buy or rent available titles</strong></div>
     <section class="book-grid" id="bookGrid" aria-label="All books"></section>
     <div class="empty-state" id="emptyState">No books found. Try another title.</div>
   </main>
 
   <footer>© <span id="year"></span> The Storyteller Anshuman · Every story begins with a page.</footer>
 
+  <script src="catalog-config.js"></script>
+  <script src="account.js"></script>
   <script>
-    // Add future titles here. Give every book a unique ID and its own cover/preview.
-    // Homepage stays unchanged as the catalogue grows.
-    const books = [
-      {
-        id: 'the-dream-past', title: 'The Dream Past', type: 'Short story',
-        description: 'A story by Anshuman Mohankuda. Enter a world shaped by imagination and emotion.',
-        cover: './dream-past-cover.jpg', buyPrice: 50, rentPrice: 25
-      },
-      {
-        id: 'the-key', title: 'The Key', type: 'Story',
-        description: 'Discover another story from The Storyteller Anshuman.',
-        cover: './the-key-cover.jpg', buyPrice: 50, rentPrice: 25
-      },
-      {
-        id: 'down-world', title: 'Down World', type: 'Story',
-        description: 'Explore a further story in the growing collection.',
-        cover: './down-world-cover.jpg', buyPrice: 50, rentPrice: 25
-      }
-    ];
-
-    const grid = document.getElementById('bookGrid');
-    const search = document.getElementById('bookSearch');
-    const count = document.getElementById('bookCount');
-    const empty = document.getElementById('emptyState');
-    const sort = document.getElementById('sortBooks');
-    let activeFilter = 'all';
-
-    function renderBooks() {
-      const term = search.value.trim().toLowerCase();
-      let filtered = books.filter(book => {
-        const matchesSearch = [book.title, book.type, book.description].join(' ').toLowerCase().includes(term);
-        const matchesFilter = activeFilter === 'all' || book.type.toLowerCase() === activeFilter.toLowerCase();
-        return matchesSearch && matchesFilter;
-      });
-      if (sort.value === 'az') filtered.sort((a, b) => a.title.localeCompare(b.title));
-      if (sort.value === 'za') filtered.sort((a, b) => b.title.localeCompare(a.title));
-
-      grid.innerHTML = filtered.map(book => `
-        <article class="book-card">
-          <div class="cover-area">
-            <img src="${book.cover}" alt="${book.title} book cover" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-            <span class="cover-fallback">${book.title}</span>
-          </div>
-          <div class="book-info">
-            <div class="book-type">${book.type}</div>
-            <h2>${book.title}</h2>
-            <p class="description">${book.description}</p>
-            <div class="prices">
-              <div class="price">RENT · 15 DAYS<strong>₹${book.rentPrice}</strong></div>
-              <div class="price">BUY · PERMANENT<strong>₹${book.buyPrice}</strong></div>
-            </div>
-            <div class="actions">
-              <a class="btn btn-preview" href="preview.html?book=${encodeURIComponent(book.id)}">Preview</a>
-              <a class="btn btn-rent" href="details.html?book=${encodeURIComponent(book.id)}&access=rent">Rent</a>
-              <a class="btn btn-buy" href="details.html?book=${encodeURIComponent(book.id)}&access=buy">Buy</a>
-            </div>
-          </div>
-        </article>
-      `).join('');
-
-      count.textContent = `${filtered.length} ${filtered.length === 1 ? 'book' : 'books'} found`;
-      empty.style.display = filtered.length ? 'none' : 'block';
+  (async function(){
+    const grid=document.getElementById('bookGrid'),search=document.getElementById('bookSearch'),
+      count=document.getElementById('bookCount'),empty=document.getElementById('emptyState'),
+      sort=document.getElementById('sortBooks');
+    let books=[],owned=new Set(),activeFilter='all';
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const api=String(window.STA_CATALOG_API||'').replace(/\/$/,'');
+    function coverUrl(key){return api+'/api/cover?key='+encodeURIComponent(key||'');}
+    function render(){
+      const term=search.value.trim().toLowerCase();
+      let list=books.filter(b=>(activeFilter==='all'||String(b.category||'').toLowerCase()===activeFilter.toLowerCase())&&[b.title,b.category,b.description].join(' ').toLowerCase().includes(term));
+      if(sort.value==='az')list.sort((a,b)=>a.title.localeCompare(b.title));
+      if(sort.value==='za')list.sort((a,b)=>b.title.localeCompare(a.title));
+      grid.innerHTML=list.map(b=>{
+        const isOwned=owned.has(b.slug),coming=b.status==='coming_soon';
+        const cover=b.cover_key?coverUrl(b.cover_key):'';
+        const preview=(b.slug==='the-dream-past'||b.slug==='the-key')?`<a class="btn btn-preview" href="preview.html?book=${encodeURIComponent(b.slug)}">Preview</a>`:'';
+        const actions=coming?'<div class="coming-label">Coming Soon</div>':isOwned?
+          `<a class="btn btn-buy" style="grid-column:1/-1" href="account.html">Read Here →</a>`:
+          `${preview}
+           <a class="btn btn-rent" href="details.html?book=${encodeURIComponent(b.slug)}&access=rent">Rent</a>
+           <a class="btn btn-buy" href="details.html?book=${encodeURIComponent(b.slug)}&access=buy">Buy</a>`;
+        return `<article class="book-card"><div class="cover-area">${cover?`<img src="${esc(cover)}" alt="${esc(b.title)} book cover" loading="lazy">`:`<span class="cover-fallback" style="display:block">${esc(b.title)}</span>`}</div><div class="book-info"><div class="book-type">${esc(b.category||'Story')}</div><h2>${esc(b.title)}</h2><p class="description">${esc(b.description||'A story from The Storyteller Anshuman.')}</p>${coming?'':`<div class="prices"><div class="price">RENT · ${Number(b.rent_days)||15} DAYS<strong>₹${Number(b.rent_price)||0}</strong></div><div class="price">BUY · PERMANENT<strong>₹${Number(b.buy_price)||0}</strong></div></div>`}<div class="actions">${actions}</div></div></article>`;
+      }).join('');
+      count.textContent=`${list.length} ${list.length===1?'book':'books'} found`;
+      empty.style.display=list.length?'none':'block';
     }
-
-    search.addEventListener('input', renderBooks);
-    sort.addEventListener('change', renderBooks);
-    document.querySelectorAll('.filter-btn').forEach(button => {
-      button.addEventListener('click', () => {
-        activeFilter = button.dataset.filter;
-        document.querySelectorAll('.filter-btn').forEach(item => item.classList.toggle('active', item === button));
-        renderBooks();
+    try{
+      if(!api||api.includes('YOUR-CATALOG-WORKER'))throw new Error('The catalogue service has not been connected yet. Complete the Cloudflare setup first.');
+      const response=await fetch(api+'/api/catalog',{cache:'no-store'}),data=await response.json();
+      if(!response.ok||!data.success)throw new Error(data.message||'Catalogue could not be loaded.');
+      books=data.books||[];
+      const token=readerSession();
+      if(token){
+        try{const a=await fetch(api+'/api/my-access',{method:'GET',headers:{Authorization:'Bearer '+token},cache:'no-store'});const ad=await a.json();if(a.ok&&ad.success)(ad.books||[]).forEach(x=>owned.add(x.slug));}catch(_){}
+      }
+      render();
+      const cats=[...new Set(books.map(b=>b.category).filter(Boolean))];
+      document.querySelectorAll('.filter-btn').forEach(btn=>{
+        if(btn.dataset.filter!=='all'&&!cats.some(c=>c.toLowerCase()===btn.dataset.filter.toLowerCase()))btn.hidden=true;
       });
-    });
-    document.getElementById('year').textContent = new Date().getFullYear();
-    renderBooks();
+      const link=document.getElementById('readerAccountLink');
+      if(link&&token){link.textContent='My Account';link.href='account.html';}
+    }catch(err){
+      grid.innerHTML=`<div class="empty-state" style="display:block;grid-column:1/-1">${esc(err.message)}</div>`;
+      count.textContent='Catalogue unavailable';
+    }
+    search.addEventListener('input',render);sort.addEventListener('change',render);
+    document.querySelectorAll('.filter-btn').forEach(btn=>btn.addEventListener('click',()=>{activeFilter=btn.dataset.filter;document.querySelectorAll('.filter-btn').forEach(x=>x.classList.toggle('active',x===btn));render();}));
+    document.getElementById('year').textContent=new Date().getFullYear();
+  })();
   </script>
-<script src="account.js"></script>
-<script>
-(function(){
- const link=document.getElementById("readerAccountLink");
- if(!link)return;
- const token=sessionStorage.getItem(READER_SESSION_KEY);
- if(token){link.textContent="My Account";link.href="account.html";}
- else{link.textContent="Login / My Account";link.href="login.html?next="+encodeURIComponent("books.html");}
-})();
-</script>
 </body>
 </html>
