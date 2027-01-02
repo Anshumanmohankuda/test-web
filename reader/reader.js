@@ -176,56 +176,81 @@ zoomInBtn?.addEventListener("click", () => setZoom(zoom + ZOOM_STEP));
 zoomOutBtn?.addEventListener("click", () => setZoom(zoom - ZOOM_STEP));
 zoomResetBtn?.addEventListener("click", () => setZoom(1));
 
-// Zoom is always centred. When enlarged, users can move around the page:
-// mouse-drag on PC, or two-finger drag on touch screens. Pinch still zooms.
-let pinchStartDistance = 0, pinchStartZoom = 1, lastTouchMid = null;
+// Zoom stays centred. PC uses mouse drag; phones use a true two-pointer
+// gesture so PageFlip cannot mistake a two-finger move for a page turn.
 let mouseStart = null;
-function touchMidpoint(touches) {
-  return { x: (touches[0].clientX + touches[1].clientX) / 2,
-           y: (touches[0].clientY + touches[1].clientY) / 2 };
+const activeTouches = new Map();
+let multiTouchActive = false;
+let pinchStartDistance = 0, pinchStartZoom = 1, lastTouchMid = null;
+function pointerMidpoint(points) {
+  const values = [...points.values()];
+  return { x: (values[0].x + values[1].x) / 2,
+           y: (values[0].y + values[1].y) / 2 };
 }
-stage.addEventListener("touchstart", event => {
-  if (event.touches.length === 2) {
-    const dx = event.touches[0].clientX - event.touches[1].clientX;
-    const dy = event.touches[0].clientY - event.touches[1].clientY;
-    pinchStartDistance = Math.hypot(dx, dy);
+function pointerDistance(points) {
+  const values = [...points.values()];
+  return Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y);
+}
+function blockGestureEvent(event) {
+  if (event.cancelable) event.preventDefault();
+  event.stopImmediatePropagation();
+}
+// Capture at document level before the flipbook library receives the gesture.
+document.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch' || !stage.contains(event.target)) return;
+  activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (activeTouches.size === 2) {
+    multiTouchActive = true;
+    pinchStartDistance = Math.max(1, pointerDistance(activeTouches));
     pinchStartZoom = zoom;
-    lastTouchMid = touchMidpoint(event.touches);
-    if (zoom > 1.001) { event.preventDefault(); event.stopPropagation(); }
+    lastTouchMid = pointerMidpoint(activeTouches);
     touchPanning = zoom > 1.001;
+    stage.classList.add('is-gesture-active');
+    blockGestureEvent(event);
+    applyZoom();
+  } else if (multiTouchActive) {
+    blockGestureEvent(event);
+  }
+}, { capture: true, passive: false });
+
+document.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'touch' || !activeTouches.has(event.pointerId)) return;
+  if (!multiTouchActive) {
+    activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    return;
+  }
+  blockGestureEvent(event);
+  activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (activeTouches.size < 2) return;
+  const mid = pointerMidpoint(activeTouches);
+  if (zoom > 1.001 && lastTouchMid) {
+    panX += mid.x - lastTouchMid.x;
+    panY += mid.y - lastTouchMid.y;
+  }
+  lastTouchMid = mid;
+  const distance = pointerDistance(activeTouches);
+  setZoom(pinchStartZoom * distance / pinchStartDistance);
+}, { capture: true, passive: false });
+
+function finishMultiTouch(event) {
+  if (event.pointerType !== 'touch' || !activeTouches.has(event.pointerId)) return;
+  if (multiTouchActive) blockGestureEvent(event);
+  activeTouches.delete(event.pointerId);
+  if (activeTouches.size < 2) {
+    multiTouchActive = false;
+    pinchStartDistance = 0;
+    lastTouchMid = null;
+    touchPanning = false;
+    stage.classList.remove('is-gesture-active');
     applyZoom();
   }
-}, { passive: false, capture: true });
-stage.addEventListener("touchmove", event => {
-  if (event.touches.length === 2 && pinchStartDistance > 0) {
-    event.preventDefault();
-    event.stopPropagation();
-    const dx = event.touches[0].clientX - event.touches[1].clientX;
-    const dy = event.touches[0].clientY - event.touches[1].clientY;
-    const mid = touchMidpoint(event.touches);
-    // Pan follows the midpoint of both fingers only while already zoomed.
-    if (zoom > 1.001 && lastTouchMid) {
-      panX += mid.x - lastTouchMid.x;
-      panY += mid.y - lastTouchMid.y;
-    }
-    lastTouchMid = mid;
-    setZoom(pinchStartZoom * Math.hypot(dx, dy) / pinchStartDistance);
-  }
-}, { passive: false, capture: true });
-function finishTouchGesture() {
-  pinchStartDistance = 0;
-  lastTouchMid = null;
-  touchPanning = false;
-  applyZoom();
 }
-stage.addEventListener("touchend", event => {
-  if (event.touches.length < 2) finishTouchGesture();
-}, { passive: true });
-stage.addEventListener("touchcancel", finishTouchGesture, { passive: true });
+document.addEventListener('pointerup', finishMultiTouch, { capture: true, passive: false });
+document.addEventListener('pointercancel', finishMultiTouch, { capture: true, passive: false });
 
 // Desktop: click-and-drag in any direction while zoomed.
-stage.addEventListener("pointerdown", event => {
-  if (event.pointerType !== "mouse" || zoom <= 1.001 || event.target.closest(".zoom-controls")) return;
+stage.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' || zoom <= 1.001 || event.target.closest('.zoom-controls')) return;
   event.preventDefault();
   event.stopPropagation();
   mouseStart = { x: event.clientX, y: event.clientY, panX, panY };
@@ -233,8 +258,8 @@ stage.addEventListener("pointerdown", event => {
   stage.setPointerCapture?.(event.pointerId);
   applyZoom();
 }, true);
-stage.addEventListener("pointermove", event => {
-  if (!mouseStart || event.pointerType !== "mouse") return;
+stage.addEventListener('pointermove', event => {
+  if (!mouseStart || event.pointerType !== 'mouse') return;
   panX = mouseStart.panX + event.clientX - mouseStart.x;
   panY = mouseStart.panY + event.clientY - mouseStart.y;
   event.preventDefault();
@@ -246,8 +271,8 @@ function finishPointerPan() {
   pointerPanning = false;
   applyZoom();
 }
-stage.addEventListener("pointerup", finishPointerPan);
-stage.addEventListener("pointercancel", finishPointerPan);
+stage.addEventListener('pointerup', finishPointerPan);
+stage.addEventListener('pointercancel', finishPointerPan);
 
 document.getElementById("fullscreen-button").addEventListener("click", async () => {
   try {

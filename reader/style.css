@@ -77,3 +77,7 @@ button:hover,.upload:hover{background:#343d4e}button:disabled{opacity:.4;cursor:
 .book-stage.is-panning{cursor:grabbing}
 .book-stage #book{transform-origin:center center;will-change:transform}
 .book-stage:fullscreen{touch-action:none}
+
+/* Two-finger navigation is handled by reader.js before PageFlip sees it. */
+.book-stage, .book-stage #book { touch-action: none; }
+.book-stage.is-gesture-active { user-select: none; -webkit-user-select: none; }
