@@ -14,7 +14,8 @@ const params = new URLSearchParams(location.search);
 const rawBook = (params.get("book") || "").toLowerCase().trim();
 const selected = rawBook ? { key: rawBook, title: rawBook.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()) } : null;
 let flip = null, objectUrl = null, soundEnabled = true;
-let zoom = 1, fullscreenFit = 1;
+let zoom = 1, fullscreenFit = 1, panX = 0, panY = 0;
+let pointerPanning = false, touchPanning = false;
 const zoomLevelEl = document.getElementById("zoom-level");
 const zoomInBtn = document.getElementById("zoom-in");
 const zoomOutBtn = document.getElementById("zoom-out");
@@ -60,7 +61,10 @@ function updateControls() {
 function applyZoom() {
   const scale = (document.fullscreenElement ? fullscreenFit : 1) * zoom;
   bookEl.style.transformOrigin = "center center";
-  bookEl.style.transform = `scale(${scale})`;
+  // Zoom always grows from the centre; pan offsets are applied in screen pixels.
+  bookEl.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+  stage.classList.toggle("is-zoomed", zoom > 1.001);
+  stage.classList.toggle("is-panning", pointerPanning || touchPanning);
   if (zoomLevelEl) zoomLevelEl.textContent = `${Math.round(zoom * 100)}%`;
   if (zoomOutBtn) zoomOutBtn.disabled = zoom <= MIN_ZOOM;
   if (zoomInBtn) zoomInBtn.disabled = zoom >= MAX_ZOOM;
@@ -165,32 +169,85 @@ document.addEventListener("keydown", event => {
 });
 function setZoom(value) {
   zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(value * 10) / 10));
+  if (zoom <= 1) { panX = 0; panY = 0; }
   applyZoom();
 }
 zoomInBtn?.addEventListener("click", () => setZoom(zoom + ZOOM_STEP));
 zoomOutBtn?.addEventListener("click", () => setZoom(zoom - ZOOM_STEP));
 zoomResetBtn?.addEventListener("click", () => setZoom(1));
 
-// Two-finger pinch zoom; one-finger page turning is left to PageFlip.
-let pinchStartDistance = 0, pinchStartZoom = 1;
+// Zoom is always centred. When enlarged, users can move around the page:
+// mouse-drag on PC, or two-finger drag on touch screens. Pinch still zooms.
+let pinchStartDistance = 0, pinchStartZoom = 1, lastTouchMid = null;
+let mouseStart = null;
+function touchMidpoint(touches) {
+  return { x: (touches[0].clientX + touches[1].clientX) / 2,
+           y: (touches[0].clientY + touches[1].clientY) / 2 };
+}
 stage.addEventListener("touchstart", event => {
   if (event.touches.length === 2) {
     const dx = event.touches[0].clientX - event.touches[1].clientX;
     const dy = event.touches[0].clientY - event.touches[1].clientY;
     pinchStartDistance = Math.hypot(dx, dy);
     pinchStartZoom = zoom;
+    lastTouchMid = touchMidpoint(event.touches);
+    if (zoom > 1.001) { event.preventDefault(); event.stopPropagation(); }
+    touchPanning = zoom > 1.001;
+    applyZoom();
   }
-}, { passive: true });
+}, { passive: false, capture: true });
 stage.addEventListener("touchmove", event => {
   if (event.touches.length === 2 && pinchStartDistance > 0) {
+    event.preventDefault();
+    event.stopPropagation();
     const dx = event.touches[0].clientX - event.touches[1].clientX;
     const dy = event.touches[0].clientY - event.touches[1].clientY;
+    const mid = touchMidpoint(event.touches);
+    // Pan follows the midpoint of both fingers only while already zoomed.
+    if (zoom > 1.001 && lastTouchMid) {
+      panX += mid.x - lastTouchMid.x;
+      panY += mid.y - lastTouchMid.y;
+    }
+    lastTouchMid = mid;
     setZoom(pinchStartZoom * Math.hypot(dx, dy) / pinchStartDistance);
   }
-}, { passive: true });
+}, { passive: false, capture: true });
+function finishTouchGesture() {
+  pinchStartDistance = 0;
+  lastTouchMid = null;
+  touchPanning = false;
+  applyZoom();
+}
 stage.addEventListener("touchend", event => {
-  if (event.touches.length < 2) pinchStartDistance = 0;
+  if (event.touches.length < 2) finishTouchGesture();
 }, { passive: true });
+stage.addEventListener("touchcancel", finishTouchGesture, { passive: true });
+
+// Desktop: click-and-drag in any direction while zoomed.
+stage.addEventListener("pointerdown", event => {
+  if (event.pointerType !== "mouse" || zoom <= 1.001 || event.target.closest(".zoom-controls")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  mouseStart = { x: event.clientX, y: event.clientY, panX, panY };
+  pointerPanning = true;
+  stage.setPointerCapture?.(event.pointerId);
+  applyZoom();
+}, true);
+stage.addEventListener("pointermove", event => {
+  if (!mouseStart || event.pointerType !== "mouse") return;
+  panX = mouseStart.panX + event.clientX - mouseStart.x;
+  panY = mouseStart.panY + event.clientY - mouseStart.y;
+  event.preventDefault();
+  event.stopPropagation();
+  applyZoom();
+}, true);
+function finishPointerPan() {
+  mouseStart = null;
+  pointerPanning = false;
+  applyZoom();
+}
+stage.addEventListener("pointerup", finishPointerPan);
+stage.addEventListener("pointercancel", finishPointerPan);
 
 document.getElementById("fullscreen-button").addEventListener("click", async () => {
   try {
