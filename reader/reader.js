@@ -20,8 +20,6 @@ const zoomLevelEl = document.getElementById("zoom-level");
 const zoomInBtn = document.getElementById("zoom-in");
 const zoomOutBtn = document.getElementById("zoom-out");
 const zoomResetBtn = document.getElementById("zoom-reset");
-const zoomTurnPrevBtn = document.getElementById("zoom-turn-prev");
-const zoomTurnNextBtn = document.getElementById("zoom-turn-next");
 const MIN_ZOOM = 1, MAX_ZOOM = 2.4, ZOOM_STEP = 0.2;
 const pageSound = new Audio(PAGE_SOUND_PATH);
 pageSound.preload = "auto";
@@ -164,7 +162,7 @@ async function start() {
 }
 function turnPage(direction) {
   if (!flip) return;
-  // Keep the zoom level, but centre the newly displayed page after turning.
+  // Keep the current zoom level, but centre the page after navigation.
   panX = 0;
   panY = 0;
   applyZoom();
@@ -173,16 +171,10 @@ function turnPage(direction) {
 }
 prevBtn.addEventListener("click", () => turnPage(-1));
 nextBtn.addEventListener("click", () => turnPage(1));
-zoomTurnPrevBtn?.addEventListener("click", event => {
-  event.preventDefault(); event.stopPropagation(); turnPage(-1);
-});
-zoomTurnNextBtn?.addEventListener("click", event => {
-  event.preventDefault(); event.stopPropagation(); turnPage(1);
-});
 document.addEventListener("keydown", event => {
   if (!flip) return;
-  if (event.key === "ArrowLeft") flip.flipPrev();
-  if (event.key === "ArrowRight") flip.flipNext();
+  if (event.key === "ArrowLeft") turnPage(-1);
+  if (event.key === "ArrowRight") turnPage(1);
 });
 function setZoom(value) {
   zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(value * 10) / 10));
@@ -216,10 +208,13 @@ function blockTouch(event) {
   if (event.cancelable) event.preventDefault();
   event.stopImmediatePropagation();
 }
+function isToolbarTouch(event) {
+  return !!(event.target && event.target.closest && event.target.closest(".zoom-controls"));
+}
 stage.addEventListener("touchstart", event => {
-  // Leave the on-screen controls alone: their taps must generate click events.
-  if (event.target.closest(".zoom-controls")) return;
-  // If already zoomed, book-surface touch input is reserved for pan/zoom.
+  // Toolbar taps are controls, never book gestures. Let their native click fire.
+  if (isToolbarTouch(event)) return;
+  // If already zoomed, all touch input is reserved for moving the page.
   if (zoom > 1.001 || event.touches.length >= 2 || multiTouchActive) {
     touchGestureBlocked = true;
     if (event.touches.length >= 2) {
@@ -234,7 +229,7 @@ stage.addEventListener("touchstart", event => {
 }, { capture: true, passive: false });
 
 stage.addEventListener("touchmove", event => {
-  if (event.target.closest && event.target.closest(".zoom-controls")) return;
+  if (isToolbarTouch(event)) return;
   if (!touchGestureBlocked && !multiTouchActive) return;
   blockTouch(event);
   if (event.touches.length >= 2) {

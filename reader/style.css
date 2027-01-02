@@ -95,7 +95,24 @@ button:hover,.upload:hover{background:#343d4e}button:disabled{opacity:.4;cursor:
   -webkit-user-select: none;
 }
 
-/* Dedicated page-turn buttons remain available while the book is zoomed. */
-.zoom-controls .zoom-turn{min-width:36px;min-height:34px;padding:6px 10px;font-size:23px;line-height:1;font-weight:700;touch-action:manipulation;pointer-events:auto}
-.zoom-controls button{position:relative;z-index:6}
-@media(max-width:700px){.zoom-controls{gap:4px}.zoom-controls .zoom-turn{min-width:34px;padding:6px 8px;font-size:21px}}
+
+/* Page-turn controls live in the floating toolbar and remain tappable while zoomed. */
+.zoom-controls {
+  z-index: 20;
+  pointer-events: auto;
+  flex-wrap: nowrap;
+  max-width: calc(100% - 16px);
+}
+.zoom-controls button { touch-action: manipulation !important; }
+.zoom-controls .toolbar-divider {
+  width: 1px; height: 25px; background: #ffffff35; margin: 0 2px; flex: 0 0 1px;
+}
+.zoom-controls .turn-button {
+  min-width: 36px; width: 36px; height: 34px; padding: 4px;
+  font-size: 24px; line-height: 1; color: var(--gold);
+}
+@media (max-width:700px) {
+  .zoom-controls { left: 50%; right: auto; bottom: 7px; transform: translateX(-50%); gap: 4px; }
+  .zoom-controls button { min-width: 32px; padding: 7px 8px; }
+  .zoom-controls .turn-button { min-width: 34px; width: 34px; }
+}

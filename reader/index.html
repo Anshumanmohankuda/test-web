@@ -26,18 +26,17 @@
     <div id="loading">Checking your book access…</div>
     <div id="book" class="book"></div>
     <div class="zoom-controls" role="group" aria-label="Book zoom controls">
-      <button id="zoom-turn-prev" class="zoom-turn" type="button" aria-label="Previous page" title="Previous page">‹</button>
       <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
       <span id="zoom-level" aria-live="polite">100%</span>
       <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
       <button id="zoom-reset" type="button" aria-label="Reset zoom" title="Reset zoom">Reset</button>
-      <button id="zoom-turn-next" class="zoom-turn" type="button" aria-label="Next page" title="Next page">›</button>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <button id="previous-button" class="turn-button" type="button" aria-label="Previous page" title="Previous page" disabled>‹</button>
+      <button id="next-button" class="turn-button" type="button" aria-label="Next page" title="Next page" disabled>›</button>
     </div>
   </section>
   <nav class="controls">
-    <button id="previous-button" type="button" disabled>← Previous</button>
     <span id="page-counter">Page — of —</span>
-    <button id="next-button" type="button" disabled>Next →</button>
   </nav>
   <p class="hint">Turn pages using the corners or arrow keys.</p>
   <p id="status" role="status"></p>
