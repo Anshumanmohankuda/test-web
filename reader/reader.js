@@ -236,7 +236,10 @@ function finishMultiTouch(event) {
   if (event.pointerType !== 'touch' || !activeTouches.has(event.pointerId)) return;
   if (multiTouchActive) blockGestureEvent(event);
   activeTouches.delete(event.pointerId);
-  if (activeTouches.size < 2) {
+  // Keep the multi-touch lock until EVERY finger is lifted. If it is
+  // released as soon as the first finger comes up, PageFlip can interpret
+  // the remaining finger's pointerup as a page-turn gesture.
+  if (activeTouches.size === 0) {
     multiTouchActive = false;
     pinchStartDistance = 0;
     lastTouchMid = null;
