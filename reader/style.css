@@ -83,13 +83,19 @@ button:hover,.upload:hover{background:#343d4e}button:disabled{opacity:.4;cursor:
 .book-stage.is-gesture-active { user-select: none; -webkit-user-select: none; }
 
 
-/* Dedicated page-turn controls beside zoom, usable while zoomed on phones. */
-.zoom-divider{width:1px;height:24px;background:#ffffff30;margin:0 3px;flex:0 0 auto}
-.zoom-controls .turn-button{font-size:11px;white-space:nowrap;padding:8px 10px;min-width:auto;border-color:#d6b477a0;background:#30394a}
-.zoom-controls .turn-button:active{background:#46536a}
-@media(max-width:700px){
-  .zoom-controls{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 12px);gap:4px;padding:5px}
-  .zoom-controls button{padding:8px 8px}
-  .zoom-controls .turn-button{font-size:10px;padding:8px 7px}
-  #zoom-level{min-width:36px}
+/* Prevent the browser and PageFlip from interpreting a zoom/pan gesture as a page turn. */
+.book-stage.is-zoomed,
+.book-stage.is-gesture-active,
+.book-stage.is-zoomed #book,
+.book-stage.is-gesture-active #book {
+  touch-action: none !important;
 }
+.book-stage.is-gesture-active {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Dedicated page-turn buttons remain available while the book is zoomed. */
+.zoom-controls .zoom-turn{min-width:36px;min-height:34px;padding:6px 10px;font-size:23px;line-height:1;font-weight:700;touch-action:manipulation;pointer-events:auto}
+.zoom-controls button{position:relative;z-index:6}
+@media(max-width:700px){.zoom-controls{gap:4px}.zoom-controls .zoom-turn{min-width:34px;padding:6px 8px;font-size:21px}}
