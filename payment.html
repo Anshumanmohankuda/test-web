@@ -1,19 +1,222 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f2f5ef"><title>Payment | The Storyteller Anshuman</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f5ef">
+<title>Payment | The Storyteller Anshuman</title>
 <style>
-:root{--paper:#fffefa;--ink:#263b32;--muted:#718078;--green:#315f50;--line:#dce5da;--soft:#edf3eb}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#f4f6f0,#edf3eb 55%,#f8f5eb);color:var(--ink);font:16px/1.6 Arial,sans-serif}.wrap{width:min(680px,92%);margin:auto;padding:22px 0 35px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}.brand{font:italic 700 20px Georgia,serif;color:var(--green)}a{color:var(--green);font-weight:700;text-decoration:none}.panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,32px);box-shadow:0 16px 40px #27453712}.eyebrow{color:#b69a61;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}h1{font:clamp(2rem,7vw,2.8rem)/1.15 Georgia,serif;margin:0 0 10px}.muted{color:var(--muted)}.summary{background:linear-gradient(135deg,#f4f7f1,#fbfaf4);border:1px solid var(--line);border-radius:17px;padding:19px;margin:22px 0}.line{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.total{border-top:1px solid var(--line);margin-top:8px;padding-top:15px;font:700 28px Georgia,serif;color:var(--green)}.notice{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:14px;font-size:14px}.button{display:block;text-align:center;border-radius:999px;padding:15px;margin-top:20px;background:#91a99d;color:#fff;pointer-events:none;font-weight:700}.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:25px}@media(max-width:430px){.brand{font-size:17px}}
-</style></head><body><main class="wrap"><header><a class="brand" href="index.html">The Storyteller Anshuman</a><a href="details.html">← Back to access choice</a></header>
-<section class="panel"><p class="eyebrow">Secure checkout</p><h1>Complete your payment</h1><p class="muted">Review your selection before proceeding.</p>
-<div class="summary"><div class="line"><span class="muted">Book</span><strong id="book">Loading…</strong></div><div class="line"><span class="muted">Reader</span><strong id="reader">Checking…</strong></div><div class="line"><span class="muted">Access</span><strong id="access"></strong></div><div class="line total"><span>Total</span><strong id="amount"></strong></div></div>
+:root{--paper:#fffefa;--ink:#263b32;--muted:#718078;--green:#315f50;--line:#dce5da;--soft:#edf3eb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#f4f6f0,#edf3eb 55%,#f8f5eb);color:var(--ink);font:16px/1.6 Arial,sans-serif}
+.wrap{width:min(680px,92%);margin:auto;padding:22px 0 35px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+.brand{font:italic 700 20px Georgia,serif;color:var(--green)}
+a{color:var(--green);font-weight:700;text-decoration:none}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,32px);box-shadow:0 16px 40px #27453712}
+.eyebrow{color:#b69a61;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font:clamp(2rem,7vw,2.8rem)/1.15 Georgia,serif;margin:0 0 10px}
+.muted{color:var(--muted)}
+.summary{background:linear-gradient(135deg,#f4f7f1,#fbfaf4);border:1px solid var(--line);border-radius:17px;padding:19px;margin:22px 0}
+.line{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
+.total{border-top:1px solid var(--line);margin-top:8px;padding-top:15px;font:700 28px Georgia,serif;color:var(--green)}
+.notice{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:14px;font-size:14px}
+.button{display:block;text-align:center;border-radius:999px;padding:15px;margin-top:20px;background:var(--green);color:#fff;font-weight:700;width:100%;border:0;cursor:pointer;font-size:16px}
+.button:disabled{opacity:.6;cursor:not-allowed}
+.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:25px}
+#result{white-space:pre-wrap}
+@media(max-width:430px){.brand{font-size:17px}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<a class="brand" href="index.html">The Storyteller Anshuman</a>
+<a href="details.html">← Back to access choice</a>
+</header>
+<section class="panel">
+<p class="eyebrow">Secure checkout</p>
+<h1>Complete your payment</h1>
+<p class="muted">Review your selection before proceeding.</p>
+<div class="summary">
+<div class="line"><span class="muted">Book</span><strong id="book">Loading…</strong></div>
+<div class="line"><span class="muted">Reader</span><strong id="reader">Checking…</strong></div>
+<div class="line"><span class="muted">Access</span><strong id="access"></strong></div>
+<div class="line total"><span>Total</span><strong id="amount"></strong></div>
+</div>
 <div class="notice">🔒 Your name and email are securely taken from your logged-in reader account. No re-entry is required.</div>
-<div class="notice" id="setup">TEST MODE: This creates test access only. No money will be charged.</div>
-<button class="button" id="testPay" type="button" style="width:100%;border:0;cursor:pointer;background:#315f50;pointer-events:auto">Complete fake payment</button>
-<div class="notice" id="result" role="status" aria-live="polite"></div>
-</section><footer class="footer">The Storyteller Anshuman · Secure Reader Access</footer></main>
-<script src="catalog-config.js"></script><script src="account.js"></script><script>
-const p=new URLSearchParams(location.search),slug=(p.get("book")||"the-dream-past").toLowerCase(),access=p.get("access")==="rent"?"rent":"buy",api=String(window.STA_CATALOG_API||"").replace(/\/$/,"");
-const result=document.getElementById("result"),button=document.getElementById("testPay");
-let book=null,readerToken=readerSession(),testGranted=false;
-(async()=>{try{if(!readerToken){location.replace("login.html?next="+encodeURIComponent("payment.html"+location.search));return;}const r=await fetch(api+"/api/catalog",{cache:"no-store"}),d=await r.json();if(!r.ok||!d.success)throw Error(d.message||"Catalogue unavailable.");book=(d.books||[]).find(x=>x.slug===slug);if(!book||book.status!=="available")throw Error("This book is not currently available.");document.getElementById("book").textContent=book.title;document.getElementById("access").textContent=access==="rent"?`Rent — ${book.rent_days||15} days`:"Buy — Permanent";document.getElementById("amount").textContent="₹"+(access==="rent"?book.rent_price:book.buy_price);const me=await readerRequest("me");document.getElementById("reader").textContent=me.reader.name;result.textContent="TEST WEBSITE ONLY: no real payment is being collected. Test access can only be granted if TEST_MODE is enabled on the Reader Accounts Worker.";button.disabled=false;}catch(e){result.textContent=e.message||"Unable to load checkout.";button.disabled=true;}})();
-button.addEventListener("click",async()=>{if(testGranted){location.href="account.html";return;}if(!book)return;button.disabled=true;button.textContent="Processing test access…";try{const d=await readerRequest("test_grant_access",{book:slug,access_type:access});result.textContent="Test access granted. Order ID: "+d.order_id;testGranted=true;button.disabled=false;button.textContent="Test successful — open My Books";}catch(e){result.textContent=e.message||"Test access failed.";button.disabled=false;button.textContent="Try test access again";}});
-</script></body></html>
+<div class="notice">TEST MODE: This checkout uses Razorpay Test credentials. No real money will be charged.</div>
+<button class="button" id="payButton" type="button" disabled>Loading checkout…</button>
+<div class="notice" id="result" role="status" aria-live="polite">Preparing secure checkout…</div>
+</section>
+<footer class="footer">The Storyteller Anshuman · Secure Reader Access</footer>
+</main>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="catalog-config.js"></script>
+<script src="account.js"></script>
+<script>
+(() => {
+"use strict";
+
+const PAYMENT_API = "https://storyteller-payment.thestorytelleranshuman.workers.dev";
+const params = new URLSearchParams(location.search);
+const slug = (params.get("book") || "the-dream-past").toLowerCase();
+const access = params.get("access") === "rent" ? "rent" : "buy";
+const catalogAPI = String(window.STA_CATALOG_API || "").replace(/\/$/, "");
+const button = document.getElementById("payButton");
+const result = document.getElementById("result");
+
+let book = null;
+let readerToken = null;
+let busy = false;
+
+function showMessage(message) {
+  result.textContent = message;
+}
+
+async function paymentRequest(endpoint, data) {
+  const response = await fetch(PAYMENT_API + endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + readerToken
+    },
+    body: JSON.stringify(data)
+  });
+  const responseData = await response.json().catch(() => ({}));
+  if (!response.ok || responseData.success === false) {
+    throw new Error(responseData.message || "Payment request failed.");
+  }
+  return responseData;
+}
+
+async function initialise() {
+  try {
+    if (typeof readerSession !== "function" || typeof readerRequest !== "function") {
+      throw new Error("Reader account scripts did not load. Please refresh the page.");
+    }
+
+    readerToken = readerSession();
+    if (!readerToken) {
+      location.replace("login.html?next=" + encodeURIComponent("payment.html" + location.search));
+      return;
+    }
+
+    if (!catalogAPI) throw new Error("Catalogue API configuration is missing.");
+
+    const catalogResponse = await fetch(catalogAPI + "/api/catalog", {cache: "no-store"});
+    const catalogData = await catalogResponse.json();
+    if (!catalogResponse.ok || !catalogData.success) {
+      throw new Error(catalogData.message || "Catalogue unavailable.");
+    }
+
+    book = (catalogData.books || []).find(item => item.slug === slug);
+    if (!book || book.status !== "available") {
+      throw new Error("This book is not currently available.");
+    }
+
+    const me = await readerRequest("me");
+    if (!me || !me.success || !me.reader) {
+      throw new Error(me && me.message ? me.message : "Reader account could not be verified. Please log in again.");
+    }
+
+    document.getElementById("book").textContent = book.title;
+    document.getElementById("reader").textContent = me.reader.name;
+    document.getElementById("access").textContent =
+      access === "rent" ? `Rent — ${book.rent_days || 15} days` : "Buy — Permanent";
+
+    const price = access === "rent" ? book.rent_price : book.buy_price;
+    document.getElementById("amount").textContent = "₹" + price;
+
+    if (typeof Razorpay === "undefined") {
+      throw new Error("Razorpay Checkout could not load. Refresh the page.");
+    }
+
+    button.disabled = false;
+    button.textContent = "Proceed to secure payment";
+    showMessage("Your checkout is ready. Continue when you are ready to pay.");
+  } catch (error) {
+    showMessage(error.message || "Unable to prepare checkout.");
+    button.disabled = true;
+    button.textContent = "Checkout unavailable";
+  }
+}
+
+async function verifyAgain(paymentResponse) {
+  button.disabled = true;
+  button.textContent = "Verifying…";
+  try {
+    const verified = await paymentRequest("/api/verify-payment", {
+      razorpay_order_id: paymentResponse.razorpay_order_id,
+      razorpay_payment_id: paymentResponse.razorpay_payment_id,
+      razorpay_signature: paymentResponse.razorpay_signature
+    });
+    showMessage("Payment successful!\n" + (verified.message || "Your book access has been activated."));
+    button.textContent = "Open My Books";
+    button.disabled = false;
+    button.onclick = () => location.href = "account.html";
+  } catch (error) {
+    showMessage(error.message || "Verification is still pending. Please try again.");
+    button.textContent = "Retry verification";
+    button.disabled = false;
+  }
+}
+
+async function startPayment() {
+  if (!book || !readerToken || busy) return;
+
+  busy = true;
+  button.disabled = true;
+  button.textContent = "Creating secure order…";
+
+  try {
+    const order = await paymentRequest("/api/create-order", {
+      book: slug,
+      access_type: access
+    });
+
+    const options = {
+      key: order.key_id,
+      amount: order.amount,
+      currency: order.currency,
+      name: "The Storyteller Anshuman",
+      description: order.book_title + " — " +
+        (access === "rent" ? "Rental access" : "Book purchase"),
+      order_id: order.order_id,
+      prefill: {name: order.reader.name, email: order.reader.email},
+      theme: {color: "#315f50"},
+      handler: async function(paymentResponse) {
+        button.disabled = true;
+        button.textContent = "Verifying payment…";
+        showMessage("Payment received. Verifying securely with the payment server…");
+        await verifyAgain(paymentResponse);
+      }
+    };
+
+    const checkout = new Razorpay(options);
+    checkout.on("payment.failed", function(response) {
+      const message = response.error && response.error.description
+        ? response.error.description
+        : "Payment failed. Please try again.";
+      showMessage("Payment failed: " + message);
+      busy = false;
+      button.disabled = false;
+      button.textContent = "Try payment again";
+    });
+    checkout.open();
+
+  } catch (error) {
+    showMessage(error.message || "Unable to start payment.");
+    busy = false;
+    button.disabled = false;
+    button.textContent = "Try payment again";
+  }
+}
+
+button.addEventListener("click", startPayment);
+initialise();
+})();
+</script>
+</body>
+</html>
