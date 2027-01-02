@@ -176,80 +176,78 @@ zoomInBtn?.addEventListener("click", () => setZoom(zoom + ZOOM_STEP));
 zoomOutBtn?.addEventListener("click", () => setZoom(zoom - ZOOM_STEP));
 zoomResetBtn?.addEventListener("click", () => setZoom(1));
 
-// Zoom stays centred. PC uses mouse drag; phones use a true two-pointer
-// gesture so PageFlip cannot mistake a two-finger move for a page turn.
+// Mobile touch handling. While zoomed, capture the complete touch sequence
+// before PageFlip. Never let a touchend from a two-finger gesture reach it.
 let mouseStart = null;
-const activeTouches = new Map();
 let multiTouchActive = false;
+let touchGestureBlocked = false;
 let pinchStartDistance = 0, pinchStartZoom = 1, lastTouchMid = null;
-function pointerMidpoint(points) {
-  const values = [...points.values()];
-  return { x: (values[0].x + values[1].x) / 2,
-           y: (values[0].y + values[1].y) / 2 };
+
+function touchMidpoint(touches) {
+  return {
+    x: (touches[0].clientX + touches[1].clientX) / 2,
+    y: (touches[0].clientY + touches[1].clientY) / 2
+  };
 }
-function pointerDistance(points) {
-  const values = [...points.values()];
-  return Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y);
+function touchDistance(touches) {
+  return Math.hypot(
+    touches[0].clientX - touches[1].clientX,
+    touches[0].clientY - touches[1].clientY
+  );
 }
-function blockGestureEvent(event) {
+function blockTouch(event) {
   if (event.cancelable) event.preventDefault();
   event.stopImmediatePropagation();
 }
-// Capture at document level before the flipbook library receives the gesture.
-document.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'touch' || !stage.contains(event.target)) return;
-  activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  if (activeTouches.size === 2) {
-    multiTouchActive = true;
-    pinchStartDistance = Math.max(1, pointerDistance(activeTouches));
-    pinchStartZoom = zoom;
-    lastTouchMid = pointerMidpoint(activeTouches);
-    touchPanning = zoom > 1.001;
-    stage.classList.add('is-gesture-active');
-    blockGestureEvent(event);
-    applyZoom();
-  } else if (multiTouchActive) {
-    blockGestureEvent(event);
+stage.addEventListener("touchstart", event => {
+  // If already zoomed, all touch input is reserved for moving the page.
+  if (zoom > 1.001 || event.touches.length >= 2 || multiTouchActive) {
+    touchGestureBlocked = true;
+    if (event.touches.length >= 2) {
+      multiTouchActive = true;
+      pinchStartDistance = Math.max(1, touchDistance(event.touches));
+      pinchStartZoom = zoom;
+      lastTouchMid = touchMidpoint(event.touches);
+    }
+    stage.classList.add("is-gesture-active");
+    blockTouch(event);
   }
 }, { capture: true, passive: false });
 
-document.addEventListener('pointermove', event => {
-  if (event.pointerType !== 'touch' || !activeTouches.has(event.pointerId)) return;
-  if (!multiTouchActive) {
-    activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    return;
+stage.addEventListener("touchmove", event => {
+  if (!touchGestureBlocked && !multiTouchActive) return;
+  blockTouch(event);
+  if (event.touches.length >= 2) {
+    const mid = touchMidpoint(event.touches);
+    if (zoom > 1.001 && lastTouchMid) {
+      panX += mid.x - lastTouchMid.x;
+      panY += mid.y - lastTouchMid.y;
+    }
+    lastTouchMid = mid;
+    const distance = touchDistance(event.touches);
+    if (pinchStartDistance) setZoom(pinchStartZoom * distance / pinchStartDistance);
   }
-  blockGestureEvent(event);
-  activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  if (activeTouches.size < 2) return;
-  const mid = pointerMidpoint(activeTouches);
-  if (zoom > 1.001 && lastTouchMid) {
-    panX += mid.x - lastTouchMid.x;
-    panY += mid.y - lastTouchMid.y;
-  }
-  lastTouchMid = mid;
-  const distance = pointerDistance(activeTouches);
-  setZoom(pinchStartZoom * distance / pinchStartDistance);
 }, { capture: true, passive: false });
 
-function finishMultiTouch(event) {
-  if (event.pointerType !== 'touch' || !activeTouches.has(event.pointerId)) return;
-  if (multiTouchActive) blockGestureEvent(event);
-  activeTouches.delete(event.pointerId);
-  // Keep the multi-touch lock until EVERY finger is lifted. If it is
-  // released as soon as the first finger comes up, PageFlip can interpret
-  // the remaining finger's pointerup as a page-turn gesture.
-  if (activeTouches.size === 0) {
+function endTouchGesture(event) {
+  if (!touchGestureBlocked && !multiTouchActive) return;
+  blockTouch(event);
+  // Keep blocking until the browser reports that every finger is up.
+  if (event.touches.length === 0) {
+    touchGestureBlocked = false;
     multiTouchActive = false;
     pinchStartDistance = 0;
     lastTouchMid = null;
-    touchPanning = false;
-    stage.classList.remove('is-gesture-active');
+    stage.classList.remove("is-gesture-active");
     applyZoom();
+  } else if (event.touches.length === 1) {
+    // Do not hand the remaining finger back to PageFlip. It stays blocked
+    // until it too is lifted, preventing a release-triggered page turn.
+    multiTouchActive = true;
   }
 }
-document.addEventListener('pointerup', finishMultiTouch, { capture: true, passive: false });
-document.addEventListener('pointercancel', finishMultiTouch, { capture: true, passive: false });
+stage.addEventListener("touchend", endTouchGesture, { capture: true, passive: false });
+stage.addEventListener("touchcancel", endTouchGesture, { capture: true, passive: false });
 
 // Desktop: click-and-drag in any direction while zoomed.
 stage.addEventListener('pointerdown', event => {

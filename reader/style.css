@@ -81,3 +81,16 @@ button:hover,.upload:hover{background:#343d4e}button:disabled{opacity:.4;cursor:
 /* Two-finger navigation is handled by reader.js before PageFlip sees it. */
 .book-stage, .book-stage #book { touch-action: none; }
 .book-stage.is-gesture-active { user-select: none; -webkit-user-select: none; }
+
+
+/* Prevent the browser and PageFlip from interpreting a zoom/pan gesture as a page turn. */
+.book-stage.is-zoomed,
+.book-stage.is-gesture-active,
+.book-stage.is-zoomed #book,
+.book-stage.is-gesture-active #book {
+  touch-action: none !important;
+}
+.book-stage.is-gesture-active {
+  user-select: none;
+  -webkit-user-select: none;
+}
