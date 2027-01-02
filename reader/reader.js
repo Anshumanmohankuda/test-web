@@ -14,6 +14,12 @@ const params = new URLSearchParams(location.search);
 const rawBook = (params.get("book") || "").toLowerCase().trim();
 const selected = rawBook ? { key: rawBook, title: rawBook.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()) } : null;
 let flip = null, objectUrl = null, soundEnabled = true;
+let zoom = 1, fullscreenFit = 1;
+const zoomLevelEl = document.getElementById("zoom-level");
+const zoomInBtn = document.getElementById("zoom-in");
+const zoomOutBtn = document.getElementById("zoom-out");
+const zoomResetBtn = document.getElementById("zoom-reset");
+const MIN_ZOOM = 1, MAX_ZOOM = 2.4, ZOOM_STEP = 0.2;
 const pageSound = new Audio(PAGE_SOUND_PATH);
 pageSound.preload = "auto";
 pageSound.volume = 0.65;
@@ -51,17 +57,27 @@ function updateControls() {
   prevBtn.disabled = index === 0;
   nextBtn.disabled = index >= total - 1;
 }
-function fitBookInFullscreen() {
-  if (!document.fullscreenElement) {
-    bookEl.style.transform = ""; bookEl.style.transformOrigin = ""; return;
-  }
-  const rect = bookEl.getBoundingClientRect();
-  const availableWidth = Math.max(100, window.innerWidth - 32);
-  const availableHeight = Math.max(100, window.innerHeight - 32);
-  if (!rect.width || !rect.height) return;
-  const scale = Math.min(availableWidth / rect.width, availableHeight / rect.height);
+function applyZoom() {
+  const scale = (document.fullscreenElement ? fullscreenFit : 1) * zoom;
   bookEl.style.transformOrigin = "center center";
   bookEl.style.transform = `scale(${scale})`;
+  if (zoomLevelEl) zoomLevelEl.textContent = `${Math.round(zoom * 100)}%`;
+  if (zoomOutBtn) zoomOutBtn.disabled = zoom <= MIN_ZOOM;
+  if (zoomInBtn) zoomInBtn.disabled = zoom >= MAX_ZOOM;
+}
+function fitBookInFullscreen() {
+  if (!document.fullscreenElement) {
+    fullscreenFit = 1;
+    applyZoom();
+    return;
+  }
+  const baseWidth = bookEl.offsetWidth;
+  const baseHeight = bookEl.offsetHeight;
+  const availableWidth = Math.max(100, window.innerWidth - 36);
+  const availableHeight = Math.max(100, window.innerHeight - 100);
+  if (!baseWidth || !baseHeight) return;
+  fullscreenFit = Math.min(availableWidth / baseWidth, availableHeight / baseHeight);
+  applyZoom();
 }
 async function loadPdf(source) {
   loadingEl.hidden = false;
@@ -84,19 +100,22 @@ async function loadPdf(source) {
       page.appendChild(canvas); pages.push(page);
     }
     pages.forEach(page => bookEl.appendChild(page));
-    const pageWidth = Math.max(240, Math.min(440, Math.floor((window.innerWidth - 44) / 2)));
+    const isPhone = window.matchMedia("(max-width: 700px)").matches;
+    const pageWidth = isPhone
+      ? Math.max(280, Math.min(520, window.innerWidth - 28))
+      : Math.max(300, Math.min(440, Math.floor((window.innerWidth - 44) / 2)));
     const pageHeight = Math.round(pageWidth * firstHeight / firstWidth);
     bookEl.style.width = `${pageWidth}px`; bookEl.style.height = `${pageHeight}px`;
     bookEl.style.display = "block"; loadingEl.hidden = true;
     flip = new St.PageFlip(bookEl, {
       width: pageWidth, height: pageHeight, size: "stretch",
-      minWidth: 240, maxWidth: 440, minHeight: 300, maxHeight: 620,
+      minWidth: 280, maxWidth: 520, minHeight: 300, maxHeight: 900,
       showCover: true, mobileScrollSupport: true, drawShadow: true,
       flippingTime: 850, usePortrait: true, maxShadowOpacity: 0.45, autoSize: true
     });
     flip.loadFromHTML(bookEl.querySelectorAll(".page"));
     flip.on("flip", () => { playPageSound(); updateControls(); });
-    updateControls(); statusEl.textContent = `${pdf.numPages} pages loaded.`;
+    updateControls(); applyZoom(); statusEl.textContent = `${pdf.numPages} pages loaded.`;
   } catch (error) {
     console.error("Flipbook loading error:", error);
     showError("Could not display this book. Please refresh and try again.");
@@ -144,6 +163,35 @@ document.addEventListener("keydown", event => {
   if (event.key === "ArrowLeft") flip.flipPrev();
   if (event.key === "ArrowRight") flip.flipNext();
 });
+function setZoom(value) {
+  zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(value * 10) / 10));
+  applyZoom();
+}
+zoomInBtn?.addEventListener("click", () => setZoom(zoom + ZOOM_STEP));
+zoomOutBtn?.addEventListener("click", () => setZoom(zoom - ZOOM_STEP));
+zoomResetBtn?.addEventListener("click", () => setZoom(1));
+
+// Two-finger pinch zoom; one-finger page turning is left to PageFlip.
+let pinchStartDistance = 0, pinchStartZoom = 1;
+stage.addEventListener("touchstart", event => {
+  if (event.touches.length === 2) {
+    const dx = event.touches[0].clientX - event.touches[1].clientX;
+    const dy = event.touches[0].clientY - event.touches[1].clientY;
+    pinchStartDistance = Math.hypot(dx, dy);
+    pinchStartZoom = zoom;
+  }
+}, { passive: true });
+stage.addEventListener("touchmove", event => {
+  if (event.touches.length === 2 && pinchStartDistance > 0) {
+    const dx = event.touches[0].clientX - event.touches[1].clientX;
+    const dy = event.touches[0].clientY - event.touches[1].clientY;
+    setZoom(pinchStartZoom * Math.hypot(dx, dy) / pinchStartDistance);
+  }
+}, { passive: true });
+stage.addEventListener("touchend", event => {
+  if (event.touches.length < 2) pinchStartDistance = 0;
+}, { passive: true });
+
 document.getElementById("fullscreen-button").addEventListener("click", async () => {
   try {
     if (!document.fullscreenElement) await stage.requestFullscreen();

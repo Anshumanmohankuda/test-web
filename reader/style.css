@@ -49,3 +49,23 @@ button:hover,.upload:hover{background:#343d4e}button:disabled{opacity:.4;cursor:
   object-fit: contain;
 }
 .back-link{color:var(--gold);text-decoration:none;font:13px Arial,sans-serif}.back-link:hover{text-decoration:underline}
+
+/* Mobile-friendly book sizing and zoom controls */
+.book-stage{overflow:auto;min-width:0;scrollbar-width:thin;touch-action:pan-x pan-y}
+.book-stage #book{flex:0 0 auto;will-change:transform}
+.zoom-controls{position:absolute;z-index:5;right:12px;bottom:10px;display:flex;align-items:center;gap:6px;padding:6px;border:1px solid #ffffff24;border-radius:10px;background:#10151fdc;backdrop-filter:blur(8px)}
+.zoom-controls button{min-width:36px;padding:7px 10px;font-size:15px;line-height:1}
+.zoom-controls #zoom-reset{font-size:11px}
+#zoom-level{min-width:42px;color:var(--text);font:11px Arial,sans-serif}
+.book-stage:fullscreen .zoom-controls{right:14px;bottom:14px}
+@media(max-width:700px){
+  .reader-shell{width:100%;padding:18px 8px 20px}
+  .heading{margin-bottom:10px}
+  .heading p:not(.eyebrow){font-size:12px}
+  .book-stage{min-height:0;padding:12px 0 58px;justify-content:flex-start}
+  .book-stage #book{margin-left:auto;margin-right:auto}
+  .zoom-controls{right:8px;bottom:7px}
+  .controls{gap:8px;margin-top:8px}
+  .controls button{padding:10px 11px;font-size:12px}
+  #page-counter{min-width:95px;font-size:12px}
+}

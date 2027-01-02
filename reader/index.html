@@ -25,6 +25,12 @@
   <section class="book-stage" aria-label="Flipbook">
     <div id="loading">Checking your book access…</div>
     <div id="book" class="book"></div>
+    <div class="zoom-controls" role="group" aria-label="Book zoom controls">
+      <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+      <span id="zoom-level" aria-live="polite">100%</span>
+      <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+      <button id="zoom-reset" type="button" aria-label="Reset zoom" title="Reset zoom">Reset</button>
+    </div>
   </section>
   <nav class="controls">
     <button id="previous-button" type="button" disabled>← Previous</button>
